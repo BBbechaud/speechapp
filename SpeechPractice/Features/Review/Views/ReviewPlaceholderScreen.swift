@@ -53,6 +53,77 @@ struct ReviewSessionSummaryCard: View {
     }
 }
 
+struct ReviewHistoryRecentSectionHeader: View {
+    let onViewAll: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Recent Scenarios")
+                .font(AppFonts.title(18, weight: .bold))
+                .foregroundStyle(AppColors.textPrimary)
+
+            Spacer(minLength: AppSpacing.sm)
+
+            Button(action: onViewAll) {
+                HStack(spacing: AppSpacing.xs) {
+                    Text("View All")
+                        .font(AppFonts.label(14, weight: .semibold))
+                        .foregroundStyle(AppColors.primary)
+
+                    Image(systemName: "arrow.forward")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(AppColors.primary)
+                }
+            }
+            .buttonStyle(PressButtonStyle())
+            .accessibilityLabel("View all completed scenarios")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+struct ReviewHistoryAllSessionsSheet: View {
+    let records: [ReviewSessionRecord]
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: AppSpacing.md) {
+                    ForEach(records) { record in
+                        NavigationLink(value: record) {
+                            ReviewSessionSummaryCard(summary: record.summary)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                }
+                .padding(.horizontal, AppSpacing.base)
+                .padding(.top, AppSpacing.sm)
+                .padding(.bottom, AppSpacing.xxl)
+            }
+            .background(AppColors.background)
+            .navigationTitle("Completed Scenarios")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .font(AppFonts.label(15, weight: .semibold))
+                    .foregroundStyle(AppColors.primary)
+                }
+            }
+            .navigationDestination(for: ReviewSessionRecord.self) { record in
+                ReviewHistoryFeedbackDestination(feedback: record.feedback)
+                    .background(AppColors.background.ignoresSafeArea())
+            }
+        }
+        .presentationDragIndicator(.visible)
+    }
+}
+
 struct ReviewHistoryFeedbackDestination: View {
     let feedback: ReviewFeedback
 

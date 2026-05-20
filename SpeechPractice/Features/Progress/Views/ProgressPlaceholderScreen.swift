@@ -5,20 +5,21 @@ struct ProgressScreen: View {
     @Binding var innerTab: ProgressInnerTab
 
     @State private var appeared = false
+    @State private var isShowingAllHistory = false
 
     private let skills: [ProfileSkill] = makeProfileSkills()
+    private let recentHistoryDisplayLimit = 3
 
     /// Sum of per-skill XP shown under Skills; used as account-wide total until a persistence layer exists.
     private var totalAccountXP: Int {
         skills.map(\.detail.totalXP).reduce(0, +)
     }
 
-    private var overview: ProfileOverview {
-        ProfileOverview(
-            streakDays: 12,
-            level: "Gold",
-            practicedMinutes: 1_110,
-            totalXP: totalAccountXP
+    private var stats: ProfileStats {
+        ProfileStats(
+            streakDays: streakDays(from: records),
+            practicedMinutes: totalPracticedMinutes(from: records),
+            sessionsCompleted: records.count
         )
     }
 
@@ -33,12 +34,9 @@ struct ProgressScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AppSpacing.xl) {
-                header
-                ProfileIdentitySection(speakerTitle: speakerTitle)
-                ProfileTotalAccountXPSection(totalXP: totalAccountXP)
-                overviewSection
-                profileTabs
-                selectedTabContent
+                profileHeader
+                statsAndLevelSection
+                profileTabSection
             }
             .padding(.horizontal, AppSpacing.base)
             .padding(.top, AppSpacing.sm)
@@ -53,96 +51,147 @@ struct ProgressScreen: View {
             ReviewHistoryFeedbackDestination(feedback: record.feedback)
                 .background(AppColors.background.ignoresSafeArea())
         }
+        .sheet(isPresented: $isShowingAllHistory) {
+            ReviewHistoryAllSessionsSheet(records: records)
+        }
         .onAppear {
             appeared = true
         }
     }
 
-    private var header: some View {
-        ZStack {
-            Text("Your Progress")
-                .font(AppFonts.title(20, weight: .bold))
-                .foregroundStyle(AppColors.textPrimary)
-                .frame(maxWidth: .infinity)
-
-            HStack {
-                Spacer()
-
-                NavigationLink {
-                    SettingsScreen()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(AppColors.textPrimary)
-                        .frame(width: 46, height: 46)
-                }
-                .buttonStyle(PressButtonStyle())
-                .accessibilityLabel("Settings")
-            }
-        }
+    private var recentHistoryRecords: [ReviewSessionRecord] {
+        Array(records.prefix(recentHistoryDisplayLimit))
     }
 
-    private var overviewSection: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.lg) {
-            Text("Overview")
-                .font(AppFonts.title(20, weight: .bold))
-                .foregroundStyle(AppColors.textPrimary)
+    private var profileHeader: some View {
+        VStack(spacing: AppSpacing.md) {
+            ZStack {
+                HStack {
+                    Color.clear
+                        .frame(width: 46, height: 46)
+                        .accessibilityHidden(true)
 
-            HStack(alignment: .top, spacing: AppSpacing.lg) {
-                VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    OverviewMetricRow(
-                        systemImage: "flame.fill",
-                        value: formattedStreakDays(overview.streakDays),
-                        tint: AppColors.textTertiary
-                    )
+                    Spacer()
 
-                    OverviewMetricRow(
-                        systemImage: "rosette",
-                        value: overview.level,
-                        tint: AppColors.primary
-                    )
+                    settingsButton
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
 
-                VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    OverviewMetricRow(
-                        systemImage: "clock.fill",
-                        value: formattedPracticeTime(minutes: overview.practicedMinutes),
-                        tint: AppColors.textTertiary
-                    )
+                ProfileAvatarCompact()
+            }
 
-                    OverviewMetricRow(
-                        systemImage: "bolt.fill",
-                        value: "\(formattedWholeNumber(overview.totalXP)) XP",
-                        tint: AppColors.primary
-                    )
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: AppSpacing.xs) {
+                Text("Brian Bechaud")
+                    .font(AppFonts.title(22, weight: .bold))
+                    .foregroundStyle(AppColors.textPrimary)
+                    .multilineTextAlignment(.center)
+
+                Text(speakerTitle)
+                    .font(AppFonts.body(15))
+                    .foregroundStyle(AppColors.textSecondary)
+                    .multilineTextAlignment(.center)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
     }
 
-    private func formattedStreakDays(_ days: Int) -> String {
-        if days == 1 {
-            return "one day"
+    private var settingsButton: some View {
+        NavigationLink {
+            SettingsScreen()
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(AppColors.textPrimary)
+                .frame(width: 46, height: 46)
         }
-
-        return "\(days) days"
+        .buttonStyle(PressButtonStyle())
+        .accessibilityLabel("Settings")
     }
 
-    private func formattedPracticeTime(minutes: Int) -> String {
+    private var statsAndLevelSection: some View {
+        let practiceTime = practiceTimeDisplay(minutes: stats.practicedMinutes)
+
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
+            Text("Stats")
+                .font(AppFonts.title(20, weight: .bold))
+                .foregroundStyle(AppColors.textPrimary)
+
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                ProfileTotalAccountXPSection(totalXP: totalAccountXP)
+
+                HStack(alignment: .top, spacing: AppSpacing.md) {
+                    StatsMetricCard(
+                        systemImage: "flame.fill",
+                        value: "\(stats.streakDays)",
+                        labelTop: "Day",
+                        labelBottom: "Streak",
+                        iconTint: AppColors.accent
+                    )
+
+                    StatsMetricCard(
+                        systemImage: "clock.fill",
+                        value: practiceTime.value,
+                        labelTop: practiceTime.labelTop,
+                        labelBottom: "Practiced",
+                        iconTint: AppColors.warning
+                    )
+
+                    StatsMetricCard(
+                        systemImage: "play.fill",
+                        value: "\(stats.sessionsCompleted)",
+                        labelTop: "Sessions",
+                        labelBottom: "Complete",
+                        iconTint: AppColors.success
+                    )
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func streakDays(from records: [ReviewSessionRecord]) -> Int {
+        guard !records.isEmpty else {
+            return 0
+        }
+
+        let calendar = Calendar.current
+        let practiceDays = Set(
+            records.map { calendar.startOfDay(for: $0.summary.completedAt) }
+        )
+
+        var streak = 0
+        var day = calendar.startOfDay(for: Date())
+
+        while practiceDays.contains(day) {
+            streak += 1
+            guard let previousDay = calendar.date(byAdding: .day, value: -1, to: day) else {
+                break
+            }
+            day = previousDay
+        }
+
+        return streak
+    }
+
+    private func totalPracticedMinutes(from records: [ReviewSessionRecord]) -> Int {
+        let totalSeconds = records.reduce(0) { partial, record in
+            partial + max(0, record.summary.durationSeconds)
+        }
+
+        return totalSeconds / 60
+    }
+
+    private func practiceTimeDisplay(minutes: Int) -> (value: String, labelTop: String) {
         if minutes < 60 {
-            return "\(minutes) min"
+            return ("\(minutes)", "Minutes")
         }
 
         let hours: Double = Double(minutes) / 60.0
         if minutes.isMultiple(of: 60) {
-            return "\(Int(hours)) hours"
+            return ("\(Int(hours))", "Hours")
         }
 
-        return String(format: "%.1f hours", hours)
+        return (String(format: "%.1f", hours), "Hours")
     }
 
     private func formattedWholeNumber(_ value: Int) -> String {
@@ -155,6 +204,26 @@ struct ProgressScreen: View {
         }
 
         return reversedGroups.reversed().joined(separator: ",")
+    }
+
+    private var profileTabSection: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.lg) {
+            profileTabs
+            selectedTabContent
+                .padding(.horizontal, AppSpacing.base)
+        }
+        .padding(.bottom, AppSpacing.base)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: AppRadius.xxl)
+                .fill(AppColors.surface)
+                .cardShadow()
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: AppRadius.xxl)
+                .strokeBorder(AppColors.separator.opacity(0.55), lineWidth: 1)
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private var profileTabs: some View {
@@ -190,16 +259,16 @@ struct ProgressScreen: View {
                 .accessibilityAddTraits(innerTab == tab ? .isSelected : [])
             }
         }
-        .padding(AppSpacing.xs)
+        .padding(.horizontal, AppSpacing.xs)
+        .padding(.vertical, AppSpacing.xs)
+        .frame(maxWidth: .infinity)
         .background {
-            Capsule()
-                .fill(AppColors.surfaceRaised)
+            UnevenRoundedRectangle(
+                topLeadingRadius: AppRadius.xxl,
+                topTrailingRadius: AppRadius.xxl
+            )
+            .fill(AppColors.surfaceRaised)
         }
-        .overlay {
-            Capsule()
-                .strokeBorder(AppColors.separator, lineWidth: 1)
-        }
-        .padding(.top, AppSpacing.xs)
     }
 
     @ViewBuilder
@@ -236,8 +305,12 @@ struct ProgressScreen: View {
                 detail: "Your completed practice sessions will show up here."
             )
         } else {
-            VStack(spacing: AppSpacing.md) {
-                ForEach(records) { record in
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                ReviewHistoryRecentSectionHeader {
+                    isShowingAllHistory = true
+                }
+
+                ForEach(recentHistoryRecords) { record in
                     NavigationLink(value: record) {
                         ReviewSessionSummaryCard(summary: record.summary)
                     }
@@ -295,32 +368,6 @@ private struct SettingsScreen: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .navigationSwipeBackEnabled()
-    }
-}
-
-private struct ProfileIdentitySection: View {
-    let speakerTitle: String
-
-    var body: some View {
-        HStack(alignment: .center, spacing: AppSpacing.md) {
-            ProfileAvatarCompact()
-
-            VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                Text("Brian Bechaud")
-                    .font(AppFonts.title(22, weight: .bold))
-                    .foregroundStyle(AppColors.textPrimary)
-                    .multilineTextAlignment(.leading)
-
-                Text(speakerTitle)
-                    .font(AppFonts.body(15))
-                    .foregroundStyle(AppColors.textSecondary)
-                    .multilineTextAlignment(.leading)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -560,11 +607,10 @@ private func accountLevelBreakdown(totalXP: Int) -> (level: Int, xpInLevel: Int,
     }
 }
 
-private struct ProfileOverview {
+private struct ProfileStats {
     let streakDays: Int
-    let level: String
     let practicedMinutes: Int
-    let totalXP: Int
+    let sessionsCompleted: Int
 }
 
 private struct ProfileSkill: Identifiable {
@@ -666,48 +712,69 @@ private struct ProfileAvatarCompact: View {
     }
 }
 
-private struct OverviewMetricRow: View {
+private struct StatsMetricCard: View {
     let systemImage: String
     let value: String
-    let tint: Color
+    let labelTop: String
+    let labelBottom: String
+    let iconTint: Color
 
     var body: some View {
-        HStack(spacing: AppSpacing.md) {
-            Image(systemName: systemImage)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .accessibilityHidden(true)
+        VStack(alignment: .center, spacing: AppSpacing.sm) {
+            HStack(alignment: .center, spacing: AppSpacing.xs) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(iconTint)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
 
-            Text(value)
-                .font(AppFonts.title(24, weight: .semibold))
-                .foregroundStyle(AppColors.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
+                Text(value)
+                    .font(AppFonts.title(22, weight: .bold))
+                    .foregroundStyle(AppColors.textPrimary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+
+            VStack(alignment: .center, spacing: 2) {
+                Text(labelTop)
+                    .font(AppFonts.label(11, weight: .bold))
+                    .foregroundStyle(AppColors.textSecondary)
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Text(labelBottom)
+                    .font(AppFonts.label(11, weight: .bold))
+                    .foregroundStyle(AppColors.textSecondary)
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, AppSpacing.lg)
+        .padding(.horizontal, AppSpacing.sm)
+        .background {
+            RoundedRectangle(cornerRadius: AppRadius.lg)
+                .fill(AppColors.surface)
+                .cardShadow()
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: AppRadius.lg)
+                .strokeBorder(AppColors.separator.opacity(0.72), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(value) \(labelTop) \(labelBottom)")
     }
 }
 
 private struct SkillXPBarWithEndCap: View {
-    let systemImage: String?
-    let endCapText: String?
+    let endCapText: String
     let tint: Color
     let progress: CGFloat
-
-    init(systemImage: String, tint: Color, progress: CGFloat) {
-        self.systemImage = systemImage
-        self.endCapText = nil
-        self.tint = tint
-        self.progress = progress
-    }
-
-    init(endCapText: String, tint: Color, progress: CGFloat) {
-        self.systemImage = nil
-        self.endCapText = endCapText
-        self.tint = tint
-        self.progress = progress
-    }
 
     private let barHeight: CGFloat = 12
     private let circleSize: CGFloat = 26
@@ -751,18 +818,12 @@ private struct SkillXPBarWithEndCap: View {
                     Circle()
                         .fill(AppColors.separator)
 
-                    if let endCapText {
-                        Text(endCapText)
-                            .font(AppFonts.label(11, weight: .bold))
-                            .foregroundStyle(tint)
-                            .monospacedDigit()
-                            .minimumScaleFactor(0.65)
-                            .lineLimit(1)
-                    } else if let systemImage {
-                        Image(systemName: systemImage)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(tint)
-                    }
+                    Text(endCapText)
+                        .font(AppFonts.label(11, weight: .bold))
+                        .foregroundStyle(tint)
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.65)
+                        .lineLimit(1)
                 }
                 .frame(width: circleSize, height: circleSize)
                 .overlay {
@@ -825,7 +886,7 @@ private struct ProfileSkillRow: View {
                 }
 
                 SkillXPBarWithEndCap(
-                    systemImage: skill.systemImage,
+                    endCapText: "\(skill.detail.level + 1)",
                     tint: skill.color,
                     progress: levelProgressToNext
                 )
@@ -844,7 +905,7 @@ private struct ProfileSkillRow: View {
                 .strokeBorder(AppColors.separator, lineWidth: 1)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(skill.title), Level \(skill.detail.level), \(skill.detail.currentLevelXP) out of \(skill.detail.nextLevelXP) XP toward next level")
+        .accessibilityLabel("\(skill.title), Level \(skill.detail.level), \(skill.detail.currentLevelXP) out of \(skill.detail.nextLevelXP) XP toward level \(skill.detail.level + 1)")
     }
 }
 
@@ -937,7 +998,7 @@ private struct ProfileSkillDetailScreen: View {
                 }
 
                 SkillXPBarWithEndCap(
-                    systemImage: detail.systemImage,
+                    endCapText: "\(detail.level + 1)",
                     tint: detail.color,
                     progress: levelProgress
                 )
@@ -956,7 +1017,7 @@ private struct ProfileSkillDetailScreen: View {
                 .strokeBorder(AppColors.separator.opacity(0.72), lineWidth: 1)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(detail.title). \(formattedWholeNumber(detail.totalXP)) Total XP. Level \(detail.level). \(detail.currentLevelXP) of \(detail.nextLevelXP) XP until next level.")
+        .accessibilityLabel("\(detail.title). \(formattedWholeNumber(detail.totalXP)) Total XP. Level \(detail.level). \(detail.currentLevelXP) of \(detail.nextLevelXP) XP toward level \(detail.level + 1).")
     }
 
     private var descriptionSection: some View {

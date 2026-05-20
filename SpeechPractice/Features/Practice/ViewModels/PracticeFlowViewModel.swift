@@ -216,8 +216,13 @@ final class PracticeFlowViewModel {
         navigationPath = [.complete]
     }
 
-    func showReviewFeedback() {
-        activeReviewFeedback = makeReviewFeedback()
+    func showReviewFeedback(onCreate: (ReviewFeedback) -> Void = { _ in }) {
+        if activeReviewFeedback == nil {
+            let feedback = makeReviewFeedback()
+            activeReviewFeedback = feedback
+            onCreate(feedback)
+        }
+
         navigationPath.append(.reviewFeedback)
     }
 

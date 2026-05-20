@@ -2,7 +2,8 @@ import SwiftUI
 
 struct PracticeHomeScreen: View {
     var viewModel: PracticeFlowViewModel
-    let onReviewFeedbackClosed: (ReviewFeedback) -> Void
+    let onReviewFeedbackCreated: (ReviewFeedback) -> Void
+    let onReviewFeedbackClosed: () -> Void
 
     @State private var appeared = false
 
@@ -54,7 +55,7 @@ struct PracticeHomeScreen: View {
                     PracticeSessionScreen(viewModel: viewModel)
                 case .complete:
                     PracticeCompleteScreen(onReviewFeedback: {
-                        viewModel.showReviewFeedback()
+                        viewModel.showReviewFeedback(onCreate: onReviewFeedbackCreated)
                     })
                 case .reviewFeedback:
                     let feedback = viewModel.currentReviewFeedback()
@@ -62,7 +63,7 @@ struct PracticeHomeScreen: View {
                         feedback: feedback,
                         closeStyle: .dismiss,
                         onClose: {
-                            onReviewFeedbackClosed(feedback)
+                            onReviewFeedbackClosed()
                             viewModel.reset()
                         }
                     )
@@ -692,6 +693,10 @@ struct CustomScenarioSavedRow: View {
 #Preview {
     @Previewable @State var viewModel = PracticeFlowViewModel()
     NavigationStack(path: $viewModel.navigationPath) {
-        PracticeHomeScreen(viewModel: viewModel, onReviewFeedbackClosed: { _ in })
+        PracticeHomeScreen(
+            viewModel: viewModel,
+            onReviewFeedbackCreated: { _ in },
+            onReviewFeedbackClosed: {}
+        )
     }
 }

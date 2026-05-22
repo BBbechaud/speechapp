@@ -273,3 +273,61 @@ enum PracticeRoute: Hashable {
     case complete
     case reviewFeedback
 }
+
+// MARK: - Practice Progress Step
+
+/// Ordered steps in the category-driven practice flow that share a top progress bar.
+/// The indicator only appears while the user is in this specific path (category list
+/// → configure → primer), and is hidden once the pre-practice transition begins.
+enum PracticeProgressStep: Int, CaseIterable, Hashable {
+    case choose = 0
+    case configure
+    case prepare
+    case practice
+
+    var label: String {
+        switch self {
+        case .choose:    return "Choose"
+        case .configure: return "Configure"
+        case .prepare:   return "Prepare"
+        case .practice:  return "Practice"
+        }
+    }
+}
+
+extension PracticeFlowViewModel {
+    /// Returns the active progress step for the four-step category practice flow,
+    /// or `nil` for any screen outside that flow (home, daily minute, custom hub,
+    /// pre-practice transition, live session, completion, review).
+    var practiceProgressStep: PracticeProgressStep? {
+        let path = navigationPath
+
+        for route in path {
+            switch route {
+            case .prePracticeTransition, .session, .complete,
+                 .reviewFeedback, .dailyMinuteSession:
+                return nil
+            default:
+                continue
+            }
+        }
+
+        let isInCategoryFlow = path.contains { route in
+            if case .categoryScenarios = route { return true }
+            return false
+        }
+
+        guard let last = path.last else { return nil }
+
+        switch last {
+        case .categoryScenarios:
+            return .choose
+        case .configure where isInCategoryFlow:
+            return .configure
+        case .primer where isInCategoryFlow:
+            return .prepare
+        default:
+            return nil
+        }
+    }
+}

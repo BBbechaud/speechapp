@@ -246,11 +246,14 @@ extension View {
     /// Practice flow screens: hide `UINavigationBar` and pin a non-adaptive back control.
     /// Scroll content (e.g. category gradient headers) must not live under the system bar —
     /// iOS still retints toolbar items there during appear transitions.
+    /// Pass `progressStep` to surface the four-step Choose / Configure / Prepare / Practice
+    /// indicator beneath the title row; omit it on screens that aren't part of that flow.
     func practiceFlowScreenChrome<Trailing: View>(
         title: String? = nil,
+        progressStep: PracticeProgressStep? = nil,
         @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
     ) -> some View {
-        modifier(PracticeFlowScreenChromeModifier(title: title, trailing: trailing))
+        modifier(PracticeFlowScreenChromeModifier(title: title, progressStep: progressStep, trailing: trailing))
     }
 
     /// Apply to the root of each `NavigationStack` so stack pushes use the app background.
@@ -320,42 +323,99 @@ struct NavigationBackButton: View {
 
 private struct PracticeFlowTopBar<Trailing: View>: View {
     let title: String?
+    let progressStep: PracticeProgressStep?
     let onBack: () -> Void
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
-        ZStack {
-            if let title {
-                Text(title)
-                    .font(AppFonts.title(18, weight: .bold))
-                    .foregroundStyle(AppColors.textPrimary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.82)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityAddTraits(.isHeader)
-            }
-
-            HStack(alignment: .center, spacing: 0) {
-                NavigationBackButton(action: onBack)
-
-                Spacer(minLength: 0)
-
-                Group {
-                    trailing()
+        VStack(spacing: 0) {
+            ZStack {
+                if let title {
+                    Text(title)
+                        .font(AppFonts.title(18, weight: .bold))
+                        .foregroundStyle(AppColors.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.82)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                .frame(width: 46, height: 46, alignment: .trailing)
+
+                HStack(alignment: .center, spacing: 0) {
+                    NavigationBackButton(action: onBack)
+
+                    Spacer(minLength: 0)
+
+                    Group {
+                        trailing()
+                    }
+                    .frame(width: 46, height: 46, alignment: .trailing)
+                }
+            }
+            .padding(.horizontal, AppSpacing.base)
+            .padding(.bottom, progressStep == nil ? AppSpacing.sm : AppSpacing.xs)
+
+            if let progressStep {
+                PracticeFlowProgressBar(currentStep: progressStep)
+                    .padding(.horizontal, AppSpacing.base)
+                    .padding(.bottom, AppSpacing.sm)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(.horizontal, AppSpacing.base)
-        .padding(.bottom, AppSpacing.sm)
         .frame(maxWidth: .infinity)
         .background(AppColors.background)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: progressStep)
+    }
+}
+
+/// Four-block step indicator that adapts the reference design to the app's warm,
+/// rounded style. Completed and active steps fill with `AppColors.primary`; future
+/// steps stay on the neutral separator tint until the user advances.
+private struct PracticeFlowProgressBar: View {
+    let currentStep: PracticeProgressStep
+
+    private let steps = PracticeProgressStep.allCases
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(steps, id: \.self) { step in
+                    Capsule()
+                        .fill(isActive(step) ? AppColors.primary : AppColors.separator)
+                        .frame(height: 4)
+                        .frame(maxWidth: .infinity)
+                        .animation(
+                            .spring(response: 0.35, dampingFraction: 0.85),
+                            value: currentStep
+                        )
+                }
+            }
+
+            HStack(spacing: 6) {
+                ForEach(steps, id: \.self) { step in
+                    Text(step.label)
+                        .font(AppFonts.label(11, weight: step == currentStep ? .semibold : .medium))
+                        .foregroundStyle(isActive(step) ? AppColors.textPrimary : AppColors.textTertiary)
+                        .frame(maxWidth: .infinity)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "Step \(currentStep.rawValue + 1) of \(steps.count): \(currentStep.label)"
+        )
+    }
+
+    private func isActive(_ step: PracticeProgressStep) -> Bool {
+        step.rawValue <= currentStep.rawValue
     }
 }
 
 private struct PracticeFlowScreenChromeModifier<Trailing: View>: ViewModifier {
     let title: String?
+    let progressStep: PracticeProgressStep?
     @ViewBuilder let trailing: () -> Trailing
     @Environment(\.dismiss) private var dismiss
 
@@ -364,7 +424,12 @@ private struct PracticeFlowScreenChromeModifier<Trailing: View>: ViewModifier {
             .navigationBarBackButtonHidden(true)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                PracticeFlowTopBar(title: title, onBack: { dismiss() }, trailing: trailing)
+                PracticeFlowTopBar(
+                    title: title,
+                    progressStep: progressStep,
+                    onBack: { dismiss() },
+                    trailing: trailing
+                )
             }
             .navigationSwipeBackEnabled()
     }

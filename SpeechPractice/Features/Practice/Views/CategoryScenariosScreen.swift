@@ -39,7 +39,10 @@ struct CategoryScenariosScreen: View {
             .padding(.bottom, AppSpacing.xxxl)
         }
         .background(AppColors.background)
-        .practiceFlowScreenChrome(title: "Choose scenario")
+        .practiceFlowScreenChrome(
+            title: "Choose scenario",
+            progressStep: viewModel.practiceProgressStep
+        )
         .onAppear {
             appeared = true
         }

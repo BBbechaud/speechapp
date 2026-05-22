@@ -30,7 +30,10 @@ struct PracticePrimerScreen: View {
             .padding(.bottom, AppSpacing.xxxl)
         }
         .background(AppColors.background)
-        .practiceFlowScreenChrome(title: scenario.title) {
+        .practiceFlowScreenChrome(
+            title: scenario.title,
+            progressStep: viewModel.practiceProgressStep
+        ) {
             if let activeCustomScenario = viewModel.activeCustomScenario {
                 Button {
                     viewModel.presentCustomScenarioEdit(activeCustomScenario)

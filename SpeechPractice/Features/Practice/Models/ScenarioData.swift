@@ -264,25 +264,6 @@ extension DailyChallenge {
 
     static let all: [DailyChallenge] = [
         DailyChallenge(
-            id: "pause-master",
-            category: "Speaking Drill",
-            title: "The Pause Master",
-            description: "Master silence by eliminating filler words like \"um\" and \"ah\".",
-            sfSymbol: "speaker.wave.2.fill",
-            scenario: Scenario(
-                id: ScenarioID(rawValue: "daily-pause-master"),
-                title: "The Pause Master",
-                description: "Master silence by eliminating filler words like \"um\" and \"ah\".",
-                sfSymbol: "speaker.wave.2.fill",
-                durationRange: "2-3 min",
-                tips: [
-                    PracticeTip(sfSymbol: "pause.fill", title: "Use the pause", description: "Let silence replace filler words before your next idea."),
-                    PracticeTip(sfSymbol: "waveform", title: "Reset your pace", description: "Slow the next sentence when you notice a filler word forming."),
-                ],
-                category: .dailyLife
-            )
-        ),
-        DailyChallenge(
             id: "sixty-second-scenario",
             category: "Daily Minute",
             title: "The 60-Second Scenario",

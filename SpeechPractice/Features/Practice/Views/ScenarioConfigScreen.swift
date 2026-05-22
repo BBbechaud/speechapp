@@ -38,7 +38,10 @@ struct ScenarioConfigScreen: View {
             .padding(.bottom, 100)
         }
         .background(AppColors.background)
-        .practiceFlowScreenChrome(title: "Configure Scenario")
+        .practiceFlowScreenChrome(
+            title: "Configure Scenario",
+            progressStep: viewModel.practiceProgressStep
+        )
         .onAppear {
             appeared = true
         }

@@ -85,6 +85,8 @@ enum ReviewFeedbackViewModel {
 enum ReviewHistoryStore {
     private static let recordsStorageKey: String = "reviewSessionRecords"
     private static let legacySummariesStorageKey: String = "reviewSessionSummaries"
+    private static let unreadableRecordsBackupKey: String = "reviewSessionRecords.unreadableBackup"
+    private static let unreadableLegacySummariesBackupKey: String = "reviewSessionSummaries.unreadableBackup"
 
     static func loadRecords() -> [ReviewSessionRecord] {
         if let recordsData = UserDefaults.standard.data(forKey: recordsStorageKey) {
@@ -92,14 +94,17 @@ enum ReviewHistoryStore {
                 let records: [ReviewSessionRecord] = try JSONDecoder().decode([ReviewSessionRecord].self, from: recordsData)
                 return sortedByMostRecent(records)
             } catch {
-                // Stored data is unreadable (schema change or corruption) — clear all review keys and fall through.
+                // Preserve the raw blob for future recovery instead of replacing it with seeded data.
+                UserDefaults.standard.set(recordsData, forKey: unreadableRecordsBackupKey)
                 UserDefaults.standard.removeObject(forKey: recordsStorageKey)
-                UserDefaults.standard.removeObject(forKey: legacySummariesStorageKey)
+                return []
             }
         }
 
         let records: [ReviewSessionRecord] = loadLegacyRecords()
-        save(records)
+        if records.isEmpty == false {
+            save(records)
+        }
         return records
     }
 
@@ -109,7 +114,7 @@ enum ReviewHistoryStore {
 
     static func record(feedback: ReviewFeedback, in records: [ReviewSessionRecord]) -> [ReviewSessionRecord] {
         let summary = ReviewSessionSummary(
-            id: UUID(),
+            id: feedback.sessionID,
             scenarioTitle: feedback.scenarioTitle,
             personaName: feedback.personaName,
             overallScore: feedback.overallScore,
@@ -137,7 +142,7 @@ enum ReviewHistoryStore {
 
     private static func loadLegacyRecords() -> [ReviewSessionRecord] {
         guard let data = UserDefaults.standard.data(forKey: legacySummariesStorageKey) else {
-            return seededRecords()
+            return []
         }
 
         do {
@@ -147,9 +152,10 @@ enum ReviewHistoryStore {
             }
             return sortedByMostRecent(records)
         } catch {
-            // Legacy data is unreadable — clear it and fall through to seeded records.
+            // Preserve unreadable legacy data; production history must never fall back to preview seeds.
+            UserDefaults.standard.set(data, forKey: unreadableLegacySummariesBackupKey)
             UserDefaults.standard.removeObject(forKey: legacySummariesStorageKey)
-            return seededRecords()
+            return []
         }
     }
 

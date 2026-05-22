@@ -1,6 +1,7 @@
 import Foundation
 
 struct ReviewFeedback: Equatable, Hashable, Sendable {
+    let sessionID: UUID
     let scenarioTitle: String
     let personaName: String
     let difficulty: PracticeDifficulty
@@ -10,10 +11,50 @@ struct ReviewFeedback: Equatable, Hashable, Sendable {
     let skillAnalyses: [SkillReviewAnalysis]
     let didWell: String
     let improve: String
+
+    init(
+        sessionID: UUID = UUID(),
+        scenarioTitle: String,
+        personaName: String,
+        difficulty: PracticeDifficulty,
+        overallScore: Int,
+        durationSeconds: Int,
+        userSpeakingPercent: Int,
+        skillAnalyses: [SkillReviewAnalysis],
+        didWell: String,
+        improve: String
+    ) {
+        self.sessionID = sessionID
+        self.scenarioTitle = scenarioTitle
+        self.personaName = personaName
+        self.difficulty = difficulty
+        self.overallScore = overallScore
+        self.durationSeconds = durationSeconds
+        self.userSpeakingPercent = userSpeakingPercent
+        self.skillAnalyses = skillAnalyses
+        self.didWell = didWell
+        self.improve = improve
+    }
+
+    func withSessionID(_ sessionID: UUID) -> ReviewFeedback {
+        ReviewFeedback(
+            sessionID: sessionID,
+            scenarioTitle: scenarioTitle,
+            personaName: personaName,
+            difficulty: difficulty,
+            overallScore: overallScore,
+            durationSeconds: durationSeconds,
+            userSpeakingPercent: userSpeakingPercent,
+            skillAnalyses: skillAnalyses,
+            didWell: didWell,
+            improve: improve
+        )
+    }
 }
 
 extension ReviewFeedback: Codable {
     private enum CodingKeys: String, CodingKey {
+        case sessionID
         case scenarioTitle
         case personaName
         case difficulty
@@ -28,6 +69,7 @@ extension ReviewFeedback: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
+        sessionID = try container.decodeIfPresent(UUID.self, forKey: .sessionID) ?? UUID()
         scenarioTitle = try container.decode(String.self, forKey: .scenarioTitle)
         personaName = try container.decode(String.self, forKey: .personaName)
         difficulty = try container.decodeIfPresent(PracticeDifficulty.self, forKey: .difficulty) ?? .medium
@@ -47,6 +89,7 @@ extension ReviewFeedback: Codable {
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(sessionID, forKey: .sessionID)
         try container.encode(scenarioTitle, forKey: .scenarioTitle)
         try container.encode(personaName, forKey: .personaName)
         try container.encode(difficulty, forKey: .difficulty)
@@ -120,6 +163,30 @@ struct ReviewSessionRecord: Identifiable, Equatable, Hashable, Sendable {
     var id: UUID {
         summary.id
     }
+
+    init(summary: ReviewSessionSummary, feedback: ReviewFeedback) {
+        self.summary = summary
+        self.feedback = feedback.withSessionID(summary.id)
+    }
 }
 
-extension ReviewSessionRecord: Codable {}
+extension ReviewSessionRecord: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case summary
+        case feedback
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let summary = try container.decode(ReviewSessionSummary.self, forKey: .summary)
+        let feedback = try container.decode(ReviewFeedback.self, forKey: .feedback)
+
+        self.init(summary: summary, feedback: feedback)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(summary, forKey: .summary)
+        try container.encode(feedback.withSessionID(summary.id), forKey: .feedback)
+    }
+}

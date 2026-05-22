@@ -48,7 +48,7 @@ struct ReviewFeedbackScreen: View {
         ZStack {
             Text("Session Feedback")
                 .font(AppFonts.title(18, weight: .bold))
-                .foregroundStyle(AppColors.textTertiary)
+                .foregroundStyle(AppColors.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
                 .multilineTextAlignment(.center)

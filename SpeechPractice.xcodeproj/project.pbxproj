@@ -52,6 +52,18 @@
 		8F552F012BE0010100A00001 /* CustomScenarioModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F552F002BE0010100A00001 /* CustomScenarioModels.swift */; };
 		8F552F032BE0010100A00001 /* CustomScenarioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F552F022BE0010100A00001 /* CustomScenarioStore.swift */; };
 		8F552F052BE0010100A00001 /* CustomScenarioEditorScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F552F042BE0010100A00001 /* CustomScenarioEditorScreen.swift */; };
+		A101000000000000000A0001 /* SettingsRowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B101000000000000000A0001 /* SettingsRowViews.swift */; };
+		A102000000000000000A0001 /* SettingsProfileSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B102000000000000000A0001 /* SettingsProfileSnapshot.swift */; };
+		A103000000000000000A0001 /* SettingsPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B103000000000000000A0001 /* SettingsPreferences.swift */; };
+		A104000000000000000A0001 /* SettingsLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B104000000000000000A0001 /* SettingsLinks.swift */; };
+		A105000000000000000A0001 /* SettingsPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B105000000000000000A0001 /* SettingsPreferencesStore.swift */; };
+		A106000000000000000A0001 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B106000000000000000A0001 /* SettingsViewModel.swift */; };
+		A107000000000000000A0001 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B107000000000000000A0001 /* SettingsScreen.swift */; };
+		A108000000000000000A0001 /* SettingsAccountScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B108000000000000000A0001 /* SettingsAccountScreen.swift */; };
+		A109000000000000000A0001 /* SettingsVoiceScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B109000000000000000A0001 /* SettingsVoiceScreen.swift */; };
+		A10A000000000000000A0001 /* SettingsNotificationsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A000000000000000A0001 /* SettingsNotificationsScreen.swift */; };
+		A10B000000000000000A0001 /* SettingsHelpScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10B000000000000000A0001 /* SettingsHelpScreen.swift */; };
+		A10C000000000000000A0001 /* SettingsSafariSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C000000000000000A0001 /* SettingsSafariSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -99,6 +111,18 @@
 		8F552F002BE0010100A00001 /* CustomScenarioModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomScenarioModels.swift; sourceTree = "<group>"; };
 		8F552F022BE0010100A00001 /* CustomScenarioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomScenarioStore.swift; sourceTree = "<group>"; };
 		8F552F042BE0010100A00001 /* CustomScenarioEditorScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomScenarioEditorScreen.swift; sourceTree = "<group>"; };
+		B101000000000000000A0001 /* SettingsRowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRowViews.swift; sourceTree = "<group>"; };
+		B102000000000000000A0001 /* SettingsProfileSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsProfileSnapshot.swift; sourceTree = "<group>"; };
+		B103000000000000000A0001 /* SettingsPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPreferences.swift; sourceTree = "<group>"; };
+		B104000000000000000A0001 /* SettingsLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLinks.swift; sourceTree = "<group>"; };
+		B105000000000000000A0001 /* SettingsPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPreferencesStore.swift; sourceTree = "<group>"; };
+		B106000000000000000A0001 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		B107000000000000000A0001 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
+		B108000000000000000A0001 /* SettingsAccountScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountScreen.swift; sourceTree = "<group>"; };
+		B109000000000000000A0001 /* SettingsVoiceScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsVoiceScreen.swift; sourceTree = "<group>"; };
+		B10A000000000000000A0001 /* SettingsNotificationsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotificationsScreen.swift; sourceTree = "<group>"; };
+		B10B000000000000000A0001 /* SettingsHelpScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHelpScreen.swift; sourceTree = "<group>"; };
+		B10C000000000000000A0001 /* SettingsSafariSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSafariSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -184,6 +208,7 @@
 				8F55263B2BDADA7E00A00001 /* Progress */,
 				8F5526452BDADA7E00A00001 /* Learn */,
 				8F5526402BDADA7E00A00001 /* Onboarding */,
+				C101000000000000000A0001 /* Settings */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -499,8 +524,59 @@
 				8F55290C2BDADD0100A00001 /* PersonaAvatarView.swift */,
 				8F55290E2BDADD0100A00001 /* DifficultyBadge.swift */,
 				8F5529102BDADD0100A00001 /* PrimaryButton.swift */,
+				B101000000000000000A0001 /* SettingsRowViews.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		C101000000000000000A0001 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				C102000000000000000A0001 /* Models */,
+				C103000000000000000A0001 /* Services */,
+				C104000000000000000A0001 /* ViewModels */,
+				C105000000000000000A0001 /* Views */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		C102000000000000000A0001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B102000000000000000A0001 /* SettingsProfileSnapshot.swift */,
+				B103000000000000000A0001 /* SettingsPreferences.swift */,
+				B104000000000000000A0001 /* SettingsLinks.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C103000000000000000A0001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B105000000000000000A0001 /* SettingsPreferencesStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		C104000000000000000A0001 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				B106000000000000000A0001 /* SettingsViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		C105000000000000000A0001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B107000000000000000A0001 /* SettingsScreen.swift */,
+				B108000000000000000A0001 /* SettingsAccountScreen.swift */,
+				B109000000000000000A0001 /* SettingsVoiceScreen.swift */,
+				B10A000000000000000A0001 /* SettingsNotificationsScreen.swift */,
+				B10B000000000000000A0001 /* SettingsHelpScreen.swift */,
+				B10C000000000000000A0001 /* SettingsSafariSheet.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -624,6 +700,18 @@
 				8F552A112BDADF0000A00001 /* ReviewFeedbackModels.swift in Sources */,
 				8F552A122BDADF0000A00001 /* ReviewFeedbackViewModel.swift in Sources */,
 				8F552A132BDADF0000A00001 /* ReviewFeedbackScreen.swift in Sources */,
+				A101000000000000000A0001 /* SettingsRowViews.swift in Sources */,
+				A102000000000000000A0001 /* SettingsProfileSnapshot.swift in Sources */,
+				A103000000000000000A0001 /* SettingsPreferences.swift in Sources */,
+				A104000000000000000A0001 /* SettingsLinks.swift in Sources */,
+				A105000000000000000A0001 /* SettingsPreferencesStore.swift in Sources */,
+				A106000000000000000A0001 /* SettingsViewModel.swift in Sources */,
+				A107000000000000000A0001 /* SettingsScreen.swift in Sources */,
+				A108000000000000000A0001 /* SettingsAccountScreen.swift in Sources */,
+				A109000000000000000A0001 /* SettingsVoiceScreen.swift in Sources */,
+				A10A000000000000000A0001 /* SettingsNotificationsScreen.swift in Sources */,
+				A10B000000000000000A0001 /* SettingsHelpScreen.swift in Sources */,
+				A10C000000000000000A0001 /* SettingsSafariSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -6,6 +6,7 @@ struct ProgressScreen: View {
 
     @State private var appeared = false
     @State private var isShowingAllHistory = false
+    @State private var selectedHistoryRecord: ReviewSessionRecord?
 
     private let skills: [ProfileSkill] = makeProfileSkills()
     private let recentHistoryDisplayLimit = 3
@@ -47,12 +48,11 @@ struct ProgressScreen: View {
         }
         .background(AppColors.background)
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: ReviewSessionRecord.self) { record in
-            ReviewHistoryFeedbackDestination(feedback: record.feedback)
-                .background(AppColors.background.ignoresSafeArea())
-        }
         .sheet(isPresented: $isShowingAllHistory) {
             ReviewHistoryAllSessionsSheet(records: records)
+        }
+        .sheet(item: $selectedHistoryRecord) { record in
+            ReviewHistoryFeedbackSheet(feedback: record.feedback)
         }
         .onAppear {
             appeared = true
@@ -311,10 +311,9 @@ struct ProgressScreen: View {
                 }
 
                 ForEach(recentHistoryRecords) { record in
-                    NavigationLink(value: record) {
-                        ReviewSessionSummaryCard(summary: record.summary)
+                    ReviewHistorySessionCardButton(record: record) {
+                        selectedHistoryRecord = record
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
             }
         }
@@ -336,38 +335,6 @@ enum ProgressInnerTab: String, CaseIterable, Identifiable {
         case .skills:  return "Skills"
         case .badges:  return "Badges"
         }
-    }
-}
-
-private struct SettingsScreen: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppSpacing.xl) {
-                ZStack {
-                    Text("Settings")
-                        .font(AppFonts.title(20, weight: .bold))
-                        .foregroundStyle(AppColors.textPrimary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityAddTraits(.isHeader)
-
-                    HStack {
-                        NavigationBackButton(action: { dismiss() })
-
-                        Spacer()
-                    }
-                }
-            }
-            .padding(.horizontal, AppSpacing.base)
-            .padding(.top, AppSpacing.sm)
-            .padding(.bottom, AppSpacing.xxl)
-        }
-        .background(AppColors.background)
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
-        .navigationSwipeBackEnabled()
     }
 }
 

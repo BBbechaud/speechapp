@@ -10,6 +10,10 @@ struct PracticeHomeScreen: View {
     private let streakDays = 10
     private let accountLevel = 7
 
+    private var todayChallengesDateLabel: String {
+        Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.base) {
@@ -135,13 +139,12 @@ struct PracticeHomeScreen: View {
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Today's challenges")
+                                Text(todayChallengesDateLabel)
                                     .font(AppFonts.label(11, weight: .semibold))
                                     .foregroundStyle(.white.opacity(0.7))
-                                    .textCase(.uppercase)
                                     .tracking(0.4)
 
-                                Text("Sharpen your skills")
+                                Text("Today's Challenges")
                                     .font(AppFonts.title(17, weight: .bold))
                                     .foregroundStyle(.white)
                             }

@@ -14,10 +14,24 @@ struct ReviewSessionSummaryCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text(reviewRelativeCompletionText(summary.completedAt))
-                    .font(AppFonts.label(13, weight: .medium))
-                    .foregroundStyle(AppColors.textSecondary)
-                    .lineLimit(1)
+                HStack(spacing: AppSpacing.sm) {
+                    Text(reviewRelativeCompletionText(summary.completedAt))
+                        .font(AppFonts.label(13, weight: .medium))
+                        .foregroundStyle(AppColors.textSecondary)
+                        .lineLimit(1)
+
+                    HStack(spacing: 2) {
+                        Image(systemName: "clock")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(AppColors.textTertiary)
+                            .accessibilityHidden(true)
+
+                        Text(reviewFormattedDuration(summary.durationSeconds))
+                            .font(AppFonts.label(13, weight: .medium))
+                            .foregroundStyle(AppColors.textSecondary)
+                            .lineLimit(1)
+                    }
+                }
             }
 
             Spacer(minLength: 0)
@@ -83,20 +97,32 @@ struct ReviewHistoryRecentSectionHeader: View {
     }
 }
 
+struct ReviewHistorySessionCardButton: View {
+    let record: ReviewSessionRecord
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            ReviewSessionSummaryCard(summary: record.summary)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
 struct ReviewHistoryAllSessionsSheet: View {
     let records: [ReviewSessionRecord]
 
     @Environment(\.dismiss) private var dismiss
+    @State private var selectedRecord: ReviewSessionRecord?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: AppSpacing.md) {
                     ForEach(records) { record in
-                        NavigationLink(value: record) {
-                            ReviewSessionSummaryCard(summary: record.summary)
+                        ReviewHistorySessionCardButton(record: record) {
+                            selectedRecord = record
                         }
-                        .buttonStyle(PlainButtonStyle())
                     }
                 }
                 .padding(.horizontal, AppSpacing.base)
@@ -115,16 +141,15 @@ struct ReviewHistoryAllSessionsSheet: View {
                     .foregroundStyle(AppColors.primary)
                 }
             }
-            .navigationDestination(for: ReviewSessionRecord.self) { record in
-                ReviewHistoryFeedbackDestination(feedback: record.feedback)
-                    .background(AppColors.background.ignoresSafeArea())
-            }
         }
         .presentationDragIndicator(.visible)
+        .sheet(item: $selectedRecord) { record in
+            ReviewHistoryFeedbackSheet(feedback: record.feedback)
+        }
     }
 }
 
-struct ReviewHistoryFeedbackDestination: View {
+struct ReviewHistoryFeedbackSheet: View {
     let feedback: ReviewFeedback
 
     @Environment(\.dismiss) private var dismiss
@@ -132,11 +157,12 @@ struct ReviewHistoryFeedbackDestination: View {
     var body: some View {
         ReviewFeedbackScreen(
             feedback: feedback,
-            closeStyle: .back,
+            closeStyle: .dismiss,
             onClose: {
                 dismiss()
             }
         )
+        .presentationDragIndicator(.visible)
     }
 }
 

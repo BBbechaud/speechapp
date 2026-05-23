@@ -3,6 +3,7 @@ import SwiftUI
 struct ProgressScreen: View {
     let records: [ReviewSessionRecord]
     @Binding var innerTab: ProgressInnerTab
+    let onLocalAccountDataCleared: () -> Void
 
     @State private var appeared = false
     @State private var isShowingAllHistory = false
@@ -97,7 +98,7 @@ struct ProgressScreen: View {
 
     private var settingsButton: some View {
         NavigationLink {
-            SettingsScreen()
+            SettingsScreen(onLocalAccountDataCleared: onLocalAccountDataCleared)
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 18, weight: .semibold))
@@ -1291,7 +1292,8 @@ private struct ProgressScreenPreview: View {
         NavigationStack {
             ProgressScreen(
                 records: ReviewHistoryStore.previewRecords(),
-                innerTab: $innerTab
+                innerTab: $innerTab,
+                onLocalAccountDataCleared: {}
             )
         }
     }

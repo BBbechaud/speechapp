@@ -12,8 +12,22 @@ struct ReviewFeedbackScreen: View {
     let closeStyle: ReviewFeedbackCloseStyle
     let onClose: () -> Void
 
-    @AppStorage("latestPracticeReviewNotes") private var practiceNotes: String = ""
+    @AppStorage private var practiceNotes: String
     @State private var appeared: Bool = false
+
+    init(
+        feedback: ReviewFeedback,
+        closeStyle: ReviewFeedbackCloseStyle,
+        onClose: @escaping () -> Void
+    ) {
+        self.feedback = feedback
+        self.closeStyle = closeStyle
+        self.onClose = onClose
+        _practiceNotes = AppStorage(
+            wrappedValue: "",
+            "practiceReviewNotes.\(feedback.sessionID.uuidString)"
+        )
+    }
 
     var body: some View {
         ScrollView {

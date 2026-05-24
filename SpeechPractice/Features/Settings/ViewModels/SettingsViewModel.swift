@@ -115,8 +115,8 @@ final class SettingsViewModel {
 
     // MARK: - Account actions
 
-    /// Wipes local prefs, profile and review history. Used by the Delete
-    /// Account flow until Supabase Auth-driven deletion ships.
+    /// Wipes local prefs, profile, practice history, and custom scenarios. Used
+    /// by the Delete Account flow until Supabase Auth-driven deletion ships.
     func clearLocalAccountData() {
         SettingsPreferencesStore.clearLocalAccountData()
         profile = .placeholder
@@ -124,9 +124,7 @@ final class SettingsViewModel {
     }
 
     /// Logout placeholder. Real session teardown will land once auth is wired.
-    func logout() {
-        clearLocalAccountData()
-    }
+    func logout() {}
 
     // MARK: - App version
 

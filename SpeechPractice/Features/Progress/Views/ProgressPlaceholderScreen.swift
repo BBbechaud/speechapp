@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ProgressScreen: View {
     let records: [ReviewSessionRecord]
+    let onLocalAccountDataCleared: () -> Void
+
     @Binding var innerTab: ProgressInnerTab
 
     @State private var appeared = false
@@ -30,6 +32,16 @@ struct ProgressScreen: View {
 
     private var speakerTitle: String {
         accountSpeakerTitle(level: accountLevel)
+    }
+
+    init(
+        records: [ReviewSessionRecord],
+        innerTab: Binding<ProgressInnerTab>,
+        onLocalAccountDataCleared: @escaping () -> Void = {}
+    ) {
+        self.records = records
+        self._innerTab = innerTab
+        self.onLocalAccountDataCleared = onLocalAccountDataCleared
     }
 
     var body: some View {
@@ -97,7 +109,7 @@ struct ProgressScreen: View {
 
     private var settingsButton: some View {
         NavigationLink {
-            SettingsScreen()
+            SettingsScreen(onLocalAccountDataCleared: onLocalAccountDataCleared)
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 18, weight: .semibold))

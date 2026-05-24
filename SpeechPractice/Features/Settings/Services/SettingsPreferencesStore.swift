@@ -9,6 +9,8 @@ enum SettingsPreferencesStore {
     private static let profileKey: String = "settingsProfileSnapshot"
     private static let reviewRecordsKey: String = "reviewSessionRecords"
     private static let legacyReviewSummariesKey: String = "reviewSessionSummaries"
+    private static let reviewRecordsBackupKey: String = "reviewSessionRecords.unreadableBackup"
+    private static let legacyReviewSummariesBackupKey: String = "reviewSessionSummaries.unreadableBackup"
 
     // MARK: - Preferences
 
@@ -57,13 +59,15 @@ enum SettingsPreferencesStore {
 
     // MARK: - Account deletion
 
-    /// Wipes everything that lives client-side today: settings prefs, profile,
-    /// and review session history. Real account deletion will replace this once
-    /// Supabase Auth is wired in.
+    /// Wipes everything that lives client-side today. Real account deletion will
+    /// replace this once Supabase Auth is wired in.
     static func clearLocalAccountData() {
         UserDefaults.standard.removeObject(forKey: preferencesKey)
         UserDefaults.standard.removeObject(forKey: profileKey)
         UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
         UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        UserDefaults.standard.removeObject(forKey: reviewRecordsBackupKey)
+        UserDefaults.standard.removeObject(forKey: legacyReviewSummariesBackupKey)
+        CustomScenarioStore.clearStoredScenarios()
     }
 }

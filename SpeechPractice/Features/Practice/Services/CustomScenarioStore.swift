@@ -7,6 +7,8 @@ import Observation
 /// `updatedAt` descending so the most recently touched scenario appears first.
 @Observable
 final class CustomScenarioStore {
+    static let defaultStorageKey: String = "speechpractice.customScenarios.v1"
+
     private let userDefaults: UserDefaults
     private let storageKey: String
 
@@ -14,11 +16,19 @@ final class CustomScenarioStore {
 
     init(
         userDefaults: UserDefaults = .standard,
-        storageKey: String = "speechpractice.customScenarios.v1"
+        storageKey: String = CustomScenarioStore.defaultStorageKey
     ) {
         self.userDefaults = userDefaults
         self.storageKey = storageKey
         load()
+    }
+
+    static func clearStoredScenarios(
+        in userDefaults: UserDefaults = .standard,
+        storageKey: String = CustomScenarioStore.defaultStorageKey
+    ) {
+        userDefaults.removeObject(forKey: storageKey)
+        userDefaults.removeObject(forKey: unreadableBackupKey(for: storageKey))
     }
 
     func scenario(with id: UUID) -> CustomScenario? {
@@ -46,6 +56,11 @@ final class CustomScenarioStore {
         sortAndPersist()
     }
 
+    func clear() {
+        scenarios = []
+        Self.clearStoredScenarios(in: userDefaults, storageKey: storageKey)
+    }
+
     private func sortAndPersist() {
         scenarios.sort(by: { $0.updatedAt > $1.updatedAt })
         persist()
@@ -61,9 +76,9 @@ final class CustomScenarioStore {
             let decoded = try JSONDecoder().decode([CustomScenario].self, from: data)
             scenarios = decoded.sorted(by: { $0.updatedAt > $1.updatedAt })
         } catch {
-            // Local cache is corrupt; reset to empty so the app stays usable.
-            // We surface this loudly in debug to catch schema drift early.
+            // Keep the unreadable blob so a future migration or support build can recover it.
             assertionFailure("Failed to decode CustomScenario cache: \(error)")
+            preserveUnreadableData(data)
             scenarios = []
             userDefaults.removeObject(forKey: storageKey)
         }
@@ -76,5 +91,18 @@ final class CustomScenarioStore {
         } catch {
             assertionFailure("Failed to encode CustomScenario cache: \(error)")
         }
+    }
+
+    private func preserveUnreadableData(_ data: Data) {
+        let backupKey = Self.unreadableBackupKey(for: storageKey)
+        guard userDefaults.data(forKey: backupKey) == nil else {
+            return
+        }
+
+        userDefaults.set(data, forKey: backupKey)
+    }
+
+    private static func unreadableBackupKey(for storageKey: String) -> String {
+        "\(storageKey).unreadableBackup"
     }
 }

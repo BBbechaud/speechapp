@@ -11,6 +11,12 @@ struct SettingsScreen: View {
     @State private var showingFeatureRequestFailure: Bool = false
     @State private var showingLogoutConfirmation: Bool = false
 
+    let onLocalAccountDataCleared: () -> Void
+
+    init(onLocalAccountDataCleared: @escaping () -> Void = {}) {
+        self.onLocalAccountDataCleared = onLocalAccountDataCleared
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             SettingsScreenHeader(title: "Settings") { dismiss() }
@@ -56,7 +62,10 @@ struct SettingsScreen: View {
     private var primarySection: some View {
         SettingsSection {
             SettingsNavigationRow(title: "Account") {
-                SettingsAccountScreen(viewModel: viewModel)
+                SettingsAccountScreen(
+                    viewModel: viewModel,
+                    onLocalAccountDataCleared: onLocalAccountDataCleared
+                )
             }
 
             SettingsNavigationRow(title: "Voice settings") {

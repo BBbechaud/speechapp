@@ -7,8 +7,6 @@ import Foundation
 enum SettingsPreferencesStore {
     private static let preferencesKey: String = "settingsPreferences"
     private static let profileKey: String = "settingsProfileSnapshot"
-    private static let reviewRecordsKey: String = "reviewSessionRecords"
-    private static let legacyReviewSummariesKey: String = "reviewSessionSummaries"
 
     // MARK: - Preferences
 
@@ -63,7 +61,7 @@ enum SettingsPreferencesStore {
     static func clearLocalAccountData() {
         UserDefaults.standard.removeObject(forKey: preferencesKey)
         UserDefaults.standard.removeObject(forKey: profileKey)
-        UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
-        UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        ReviewHistoryStore.clearStoredRecords()
+        CustomScenarioStore.clearStoredScenarios()
     }
 }

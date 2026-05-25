@@ -125,7 +125,8 @@ final class SettingsViewModel {
 
     /// Logout placeholder. Real session teardown will land once auth is wired.
     func logout() {
-        clearLocalAccountData()
+        // No authenticated session exists yet, so there is no local account state
+        // to tear down. Keep user-owned history and preferences intact.
     }
 
     // MARK: - App version

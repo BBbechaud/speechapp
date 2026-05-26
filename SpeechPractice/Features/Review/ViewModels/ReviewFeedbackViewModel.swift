@@ -99,7 +99,9 @@ enum ReviewHistoryStore {
         }
 
         let records: [ReviewSessionRecord] = loadLegacyRecords()
-        save(records)
+        if records.isEmpty == false {
+            save(records)
+        }
         return records
     }
 
@@ -123,6 +125,11 @@ enum ReviewHistoryStore {
         return updatedRecords
     }
 
+    static func clearStoredRecords() {
+        UserDefaults.standard.removeObject(forKey: recordsStorageKey)
+        UserDefaults.standard.removeObject(forKey: legacySummariesStorageKey)
+    }
+
     private static func save(_ records: [ReviewSessionRecord]) {
         guard let data = try? JSONEncoder().encode(records) else {
             return
@@ -137,7 +144,7 @@ enum ReviewHistoryStore {
 
     private static func loadLegacyRecords() -> [ReviewSessionRecord] {
         guard let data = UserDefaults.standard.data(forKey: legacySummariesStorageKey) else {
-            return seededRecords()
+            return []
         }
 
         do {
@@ -147,9 +154,9 @@ enum ReviewHistoryStore {
             }
             return sortedByMostRecent(records)
         } catch {
-            // Legacy data is unreadable — clear it and fall through to seeded records.
+            // Legacy data is unreadable; clear it and start with empty production history.
             UserDefaults.standard.removeObject(forKey: legacySummariesStorageKey)
-            return seededRecords()
+            return []
         }
     }
 

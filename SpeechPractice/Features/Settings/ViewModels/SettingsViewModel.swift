@@ -123,9 +123,9 @@ final class SettingsViewModel {
         preferences = .default
     }
 
-    /// Logout placeholder. Real session teardown will land once auth is wired.
+    /// Logout placeholder. Real session teardown will land once auth is wired;
+    /// local practice history stays on device until explicit account deletion.
     func logout() {
-        clearLocalAccountData()
     }
 
     // MARK: - App version

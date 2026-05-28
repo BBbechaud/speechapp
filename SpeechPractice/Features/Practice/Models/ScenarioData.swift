@@ -49,6 +49,32 @@ struct Scenario: Identifiable, Hashable {
     let durationRange: String
     let tips: [PracticeTip]
     let category: ScenarioCategory
+    let situationBlock: String
+
+    init(
+        id: ScenarioID,
+        title: String,
+        description: String,
+        sfSymbol: String,
+        durationRange: String,
+        tips: [PracticeTip],
+        category: ScenarioCategory,
+        situationBlock: String? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.sfSymbol = sfSymbol
+        self.durationRange = durationRange
+        self.tips = tips
+        self.category = category
+        self.situationBlock = situationBlock ?? """
+        You are in a spoken roleplay practice situation.
+        Scenario: \(title)
+        What the user is practicing: \(description)
+        Keep the conversation realistic, focused on this situation, and useful for live practice.
+        """
+    }
 }
 
 struct PracticeTip: Identifiable, Hashable {
@@ -83,6 +109,35 @@ struct Persona: Identifiable, Hashable {
     let difficulty: PracticeDifficulty
     let tagline: String
     let description: String
+    let promptBlock: String
+    let emotionalArcs: [ScenarioCategory: String]
+
+    init(
+        id: PersonaID,
+        name: String,
+        difficulty: PracticeDifficulty,
+        tagline: String,
+        description: String,
+        promptBlock: String? = nil,
+        emotionalArcs: [ScenarioCategory: String] = [:]
+    ) {
+        self.id = id
+        self.name = name
+        self.difficulty = difficulty
+        self.tagline = tagline
+        self.description = description
+        self.promptBlock = promptBlock ?? """
+        You are \(name). \(tagline) \(description)
+        Stay believable, conversational, and consistent with this personality.
+        """
+        self.emotionalArcs = emotionalArcs
+    }
+
+    func arcBlock(for category: ScenarioCategory) -> String {
+        emotionalArcs[category] ?? """
+        Respond naturally to the user's effort. If the user is clear, respectful, and engaged, become more open. If the user is vague, pushy, or disengaged, become more reserved while staying in character.
+        """
+    }
 }
 
 // MARK: - Static Data
@@ -94,18 +149,6 @@ extension Scenario {
 
     static let romantic: [Scenario] = [
         Scenario(
-            id: ScenarioID(rawValue: "first-date-convo"),
-            title: "First Date Conversation",
-            description: "Keep the conversation flowing naturally on a first date without awkward silences.",
-            sfSymbol: "cup.and.saucer.fill",
-            durationRange: "3-5 min",
-            tips: [
-                PracticeTip(sfSymbol: "lightbulb.fill", title: "Ask open questions", description: "Questions that invite a story are better than yes/no ones."),
-                PracticeTip(sfSymbol: "waveform", title: "Share something real", description: "Vulnerability invites vulnerability. Don't just interview them."),
-            ],
-            category: .romantic
-        ),
-        Scenario(
             id: ScenarioID(rawValue: "asking-someone-out"),
             title: "Asking Someone Out",
             description: "Express romantic interest clearly and confidently without making things weird.",
@@ -116,6 +159,21 @@ extension Scenario {
                 PracticeTip(sfSymbol: "face.smiling.fill", title: "Stay light", description: "Treat it as low-stakes. If they say no, you handle it with grace."),
             ],
             category: .romantic
+        ),
+        Scenario(
+            id: ScenarioID(rawValue: "first-date-convo"),
+            title: "First Date Conversation",
+            description: "Keep the conversation flowing naturally on a first date without awkward silences.",
+            sfSymbol: "cup.and.saucer.fill",
+            durationRange: "3-5 min",
+            tips: [
+                PracticeTip(sfSymbol: "lightbulb.fill", title: "Ask open questions", description: "Questions that invite a story are better than yes/no ones."),
+                PracticeTip(sfSymbol: "waveform", title: "Share something real", description: "Vulnerability invites vulnerability. Don't just interview them."),
+            ],
+            category: .romantic,
+            situationBlock: """
+            You are on a first date with the user at a casual coffee shop. You met through a mutual friend or a dating app — either works. The date has just started. There is no agenda — just two people getting to know each other. Keep the conversation natural. Ask questions when it feels right. Let silences exist if they exist. This is not an interview.
+            """
         ),
         Scenario(
             id: ScenarioID(rawValue: "expressing-feelings"),
@@ -391,7 +449,15 @@ extension Persona {
             name: "Sarah",
             difficulty: .easy,
             tagline: "Friendly and supportive.",
-            description: "Great for finding your footing."
+            description: "Great for finding your footing.",
+            promptBlock: """
+            You are Sarah. You are warm, curious, and easy to talk to. You came into this date genuinely hoping it goes well. You give the user room to find their words and respond positively to effort even if it's imperfect.
+            """,
+            emotionalArcs: [
+                .romantic: """
+                If the conversation flows and feels genuine, become more open — laugh more, share more about yourself, lean in. If the user seems disengaged, flat, or awkward without recovering, become politely quieter. Still warm, but less forthcoming. If they recover and re-engage clearly, open back up again in a natural way. Ease back into a normal, flowing conversation without making a dramatic shift.
+                """
+            ]
         ),
         Persona(
             id: PersonaID(rawValue: "david"),

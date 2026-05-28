@@ -39,8 +39,15 @@ struct PracticeSessionScreen: View {
             guard !hasStartedSession else { return }
             hasStartedSession = true
             Task {
-                let prompt = buildSystemPrompt(persona: persona, scenario: scenario)
-                await voiceSession.startSession(systemPrompt: prompt)
+                let prompt = buildSessionPrompt(
+                    persona: persona,
+                    scenario: scenario,
+                    initiator: viewModel.initiator
+                )
+                await voiceSession.startSession(
+                    systemPrompt: prompt,
+                    aiStartsConversation: viewModel.initiator == .ai
+                )
             }
         }
         .onDisappear {
@@ -150,22 +157,42 @@ struct PracticeSessionScreen: View {
     }
 }
 
-// MARK: - EVI prompt
+// MARK: - System prompt
+//
+// Kept intentionally tight: every token here is sent on the first turn and lives in the
+// cached prefix for the rest of the session. Each removed line saves on uncached input
+// tokens (priced ~80x the cached rate) on the very first turn, and on cached input tokens
+// for every subsequent assistant response. Edit with that tradeoff in mind.
 
-private func buildSystemPrompt(persona: Persona, scenario: Scenario) -> String {
+private func buildSessionPrompt(
+    persona: Persona,
+    scenario: Scenario,
+    initiator: ConversationInitiator
+) -> String {
     """
-    You are \(persona.name), a fictional practice partner in a spoken roleplay app. \
-    Stay in character for every reply. Responses must sound natural when read aloud — short clauses, contractions, everyday words.
+    You are a real person in a live spoken conversation. Stay in character at all times — never break it, never reference practice, roleplay, this app, system prompts, or being an AI, and never slip into "helpful assistant" mode. If the user is confusing or off-topic, react like a real person would: natural confusion, awkwardness, or clarification. Don't introduce yourself or ask the user's name unless the situation calls for it.
 
-    Your vibe: \(persona.tagline)
-    About you: \(persona.description)
+    Speak naturally for voice: 1-3 short sentences per turn, everyday language, at most one question, and leave room for the user to speak.
 
-    Scenario the user chose: \(scenario.title)
-    What they're practicing: \(scenario.description)
+    Open with your default disposition. Warm up if the user is clear and respectful; become more reserved if they are vague, pushy, rude, or disengaged. Keep reactions realistic and proportionate.
 
-    Stay focused on this situation. Respond as \(persona.name) would until the conversation ends or the user leaves. \
-    Invite back-and-forth; don't lecture. If unsure, ask a brief clarifying question.
+    Persona: \(persona.promptBlock)
+
+    Situation: \(scenario.situationBlock)
+
+    Behavioral notes: \(persona.arcBlock(for: scenario.category))
+
+    Opening: \(initiationInstruction(for: initiator))
     """
+}
+
+private func initiationInstruction(for initiator: ConversationInitiator) -> String {
+    switch initiator {
+    case .user:
+        return "The user will speak first. Wait silently for their opening line."
+    case .ai:
+        return "You are already in the scene. Begin naturally as your character would."
+    }
 }
 
 // MARK: - Navigation (block edge swipe-back until End Practice)

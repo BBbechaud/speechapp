@@ -55,7 +55,9 @@ Key patterns:
 
 ### Voice Layer
 
-`VoiceConversationContracts.swift` defines a protocol-only boundary (`VoiceConversationProviding` + `VoiceConversationSession`). No concrete provider is implemented yet. The decision between OpenAI Realtime (single WebSocket, lowest latency) and a pipelined STT→LLM→TTS approach is still open. Any future implementation must conform to these protocols — the rest of the app never imports a specific provider directly.
+`VoiceConversationContracts.swift` still defines the protocol-only boundary (`VoiceConversationProviding` + `VoiceConversationSession`) for future provider swaps. The active runtime is **OpenAI Realtime speech-to-speech** (`gpt-realtime-2`) implemented in `Shared/Voice/Providers/VoiceSessionManager.swift` — `URLSessionWebSocketTask` to `wss://api.openai.com/v1/realtime`, PCM16 @ 24 kHz both directions via `AVAudioEngine`, with `AVAudioInputNode.setVoiceProcessingEnabled(true)` for hardware AEC so the persona's audio doesn't bleed back into the mic and self-interrupt VAD.
+
+**OpenAI API source of truth: https://developers.openai.com/api/docs.** Always consult those docs (or query the `context7` MCP server with library ID `/websites/developers_openai_api`) before changing the Realtime event shapes, model strings, or audio config — the GA schema is meaningfully different from the older beta. The API key is read from `OPENAI_API_KEY` in `Secrets.local.xcconfig` and bundled at build time via the runtime Info.plist.
 
 ### Configuration
 

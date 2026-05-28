@@ -24,7 +24,6 @@
 		8F5528072BDADC0000A00001 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = 8F5528062BDADC0000A00001 /* PostHog */; };
 		8F5528092BDADC0000A00001 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 8F5528082BDADC0000A00001 /* GoogleSignIn */; };
 		8F55280B2BDADC0000A00001 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 8F55280A2BDADC0000A00001 /* GoogleSignInSwift */; };
-		8F55280C2BDADC0000A00001 /* Hume in Frameworks */ = {isa = PBXBuildFile; productRef = 8F55280D2BDADC0000A00001 /* Hume */; };
 		8F5529012BDADD0100A00001 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5529002BDADD0100A00001 /* AppTheme.swift */; };
 		8F5529032BDADD0100A00001 /* PracticeHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5529022BDADD0100A00001 /* PracticeHomeScreen.swift */; };
 		8F5529052BDADD0100A00001 /* PracticePrimerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5529042BDADD0100A00001 /* PracticePrimerScreen.swift */; };
@@ -134,7 +133,6 @@
 				8F5528072BDADC0000A00001 /* PostHog in Frameworks */,
 				8F5528092BDADC0000A00001 /* GoogleSignIn in Frameworks */,
 				8F55280B2BDADC0000A00001 /* GoogleSignInSwift in Frameworks */,
-				8F55280C2BDADC0000A00001 /* Hume in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -600,7 +598,6 @@
 				8F5528062BDADC0000A00001 /* PostHog */,
 				8F5528082BDADC0000A00001 /* GoogleSignIn */,
 				8F55280A2BDADC0000A00001 /* GoogleSignInSwift */,
-				8F55280D2BDADC0000A00001 /* Hume */,
 			);
 			productName = SpeechPractice;
 			productReference = 8F5526042BDADA7E00A00001 /* SpeechPractice.app */;
@@ -634,7 +631,6 @@
 				8F5528002BDADC0000A00001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 				8F5528012BDADC0000A00001 /* XCRemoteSwiftPackageReference "posthog-ios" */,
 				8F5528022BDADC0000A00001 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
-				8F5528032BDADC0000A00001 /* XCRemoteSwiftPackageReference "hume-swift-sdk" */,
 			);
 			productRefGroup = 8F5526052BDADA7E00A00001 /* Products */;
 			projectDirPath = "";
@@ -943,14 +939,6 @@
 				version = 9.1.0;
 			};
 		};
-		8F5528032BDADC0000A00001 /* XCRemoteSwiftPackageReference "hume-swift-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/HumeAI/hume-swift-sdk.git";
-			requirement = {
-				kind = exactVersion;
-				version = "0.0.1-beta9";
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -973,11 +961,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8F5528022BDADC0000A00001 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
-		};
-		8F55280D2BDADC0000A00001 /* Hume */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8F5528032BDADC0000A00001 /* XCRemoteSwiftPackageReference "hume-swift-sdk" */;
-			productName = Hume;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

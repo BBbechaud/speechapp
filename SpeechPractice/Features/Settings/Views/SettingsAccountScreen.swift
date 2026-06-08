@@ -6,6 +6,7 @@ import SwiftUI
 struct SettingsAccountScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: SettingsViewModel
+    let onLocalAccountDataCleared: () -> Void
 
     @State private var editingField: EditableField?
     @State private var editingText: String = ""
@@ -68,6 +69,7 @@ struct SettingsAccountScreen: View {
             }
             Button("Delete local data", role: .destructive) {
                 viewModel.clearLocalAccountData()
+                onLocalAccountDataCleared()
                 deleteStage = .idle
                 dismiss()
             }
@@ -262,6 +264,9 @@ private enum DeleteStage {
 
 #Preview {
     NavigationStack {
-        SettingsAccountScreen(viewModel: SettingsViewModel())
+        SettingsAccountScreen(
+            viewModel: SettingsViewModel(),
+            onLocalAccountDataCleared: {}
+        )
     }
 }

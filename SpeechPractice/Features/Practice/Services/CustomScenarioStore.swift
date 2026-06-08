@@ -9,6 +9,7 @@ import Observation
 final class CustomScenarioStore {
     private let userDefaults: UserDefaults
     private let storageKey: String
+    private var unreadableBackupKey: String { "\(storageKey).unreadableBackup" }
 
     private(set) var scenarios: [CustomScenario] = []
 
@@ -46,6 +47,12 @@ final class CustomScenarioStore {
         sortAndPersist()
     }
 
+    func clearStoredScenarios() {
+        scenarios = []
+        userDefaults.removeObject(forKey: storageKey)
+        userDefaults.removeObject(forKey: unreadableBackupKey)
+    }
+
     private func sortAndPersist() {
         scenarios.sort(by: { $0.updatedAt > $1.updatedAt })
         persist()
@@ -61,10 +68,12 @@ final class CustomScenarioStore {
             let decoded = try JSONDecoder().decode([CustomScenario].self, from: data)
             scenarios = decoded.sorted(by: { $0.updatedAt > $1.updatedAt })
         } catch {
-            // Local cache is corrupt; reset to empty so the app stays usable.
+            // Local cache is corrupt; preserve the raw blob for future recovery,
+            // then reset the active cache so the app stays usable.
             // We surface this loudly in debug to catch schema drift early.
             assertionFailure("Failed to decode CustomScenario cache: \(error)")
             scenarios = []
+            userDefaults.set(data, forKey: unreadableBackupKey)
             userDefaults.removeObject(forKey: storageKey)
         }
     }

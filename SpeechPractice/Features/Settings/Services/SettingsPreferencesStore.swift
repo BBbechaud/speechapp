@@ -7,8 +7,8 @@ import Foundation
 enum SettingsPreferencesStore {
     private static let preferencesKey: String = "settingsPreferences"
     private static let profileKey: String = "settingsProfileSnapshot"
-    private static let reviewRecordsKey: String = "reviewSessionRecords"
-    private static let legacyReviewSummariesKey: String = "reviewSessionSummaries"
+    private static let preferencesUnreadableBackupKey: String = "settingsPreferences.unreadableBackup"
+    private static let profileUnreadableBackupKey: String = "settingsProfileSnapshot.unreadableBackup"
 
     // MARK: - Preferences
 
@@ -20,7 +20,9 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsPreferences.self, from: data)
         } catch {
-            // Stored prefs are unreadable (schema drift) — wipe and fall back.
+            // Stored prefs are unreadable (schema drift) — preserve a recovery copy
+            // before resetting the active cache.
+            UserDefaults.standard.set(data, forKey: preferencesUnreadableBackupKey)
             UserDefaults.standard.removeObject(forKey: preferencesKey)
             return .default
         }
@@ -43,6 +45,7 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsProfileSnapshot.self, from: data)
         } catch {
+            UserDefaults.standard.set(data, forKey: profileUnreadableBackupKey)
             UserDefaults.standard.removeObject(forKey: profileKey)
             return .placeholder
         }
@@ -63,7 +66,8 @@ enum SettingsPreferencesStore {
     static func clearLocalAccountData() {
         UserDefaults.standard.removeObject(forKey: preferencesKey)
         UserDefaults.standard.removeObject(forKey: profileKey)
-        UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
-        UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        UserDefaults.standard.removeObject(forKey: preferencesUnreadableBackupKey)
+        UserDefaults.standard.removeObject(forKey: profileUnreadableBackupKey)
+        ReviewHistoryStore.clearStoredRecords()
     }
 }

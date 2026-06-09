@@ -7,6 +7,8 @@ import Observation
 /// `updatedAt` descending so the most recently touched scenario appears first.
 @Observable
 final class CustomScenarioStore {
+    static let defaultStorageKey: String = "speechpractice.customScenarios.v1"
+
     private let userDefaults: UserDefaults
     private let storageKey: String
 
@@ -14,7 +16,7 @@ final class CustomScenarioStore {
 
     init(
         userDefaults: UserDefaults = .standard,
-        storageKey: String = "speechpractice.customScenarios.v1"
+        storageKey: String = CustomScenarioStore.defaultStorageKey
     ) {
         self.userDefaults = userDefaults
         self.storageKey = storageKey
@@ -44,6 +46,18 @@ final class CustomScenarioStore {
     func delete(id: UUID) {
         scenarios.removeAll(where: { $0.id == id })
         sortAndPersist()
+    }
+
+    func clear() {
+        scenarios = []
+        userDefaults.removeObject(forKey: storageKey)
+    }
+
+    static func clearStoredScenarios(
+        userDefaults: UserDefaults = .standard,
+        storageKey: String = CustomScenarioStore.defaultStorageKey
+    ) {
+        userDefaults.removeObject(forKey: storageKey)
     }
 
     private func sortAndPersist() {

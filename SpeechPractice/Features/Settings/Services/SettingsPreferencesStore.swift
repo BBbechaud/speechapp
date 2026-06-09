@@ -65,5 +65,6 @@ enum SettingsPreferencesStore {
         UserDefaults.standard.removeObject(forKey: profileKey)
         UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
         UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        CustomScenarioStore.clearStoredScenarios()
     }
 }

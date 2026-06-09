@@ -250,6 +250,11 @@ final class PracticeFlowViewModel {
         activeCustomScenarioID = nil
     }
 
+    func clearLocalAccountData() {
+        reset()
+        customScenarioStore.clear()
+    }
+
     private func defaultPersona() -> Persona {
         guard let persona = Persona.all.first else {
             preconditionFailure("Cannot start practice without at least one persona.")

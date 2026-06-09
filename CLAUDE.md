@@ -55,9 +55,9 @@ Key patterns:
 
 ### Voice Layer
 
-`VoiceConversationContracts.swift` still defines the protocol-only boundary (`VoiceConversationProviding` + `VoiceConversationSession`) for future provider swaps. The active runtime is **OpenAI Realtime speech-to-speech** (`gpt-realtime-2`) implemented in `Shared/Voice/Providers/VoiceSessionManager.swift` — `URLSessionWebSocketTask` to `wss://api.openai.com/v1/realtime`, PCM16 @ 24 kHz both directions via `AVAudioEngine`, with `AVAudioInputNode.setVoiceProcessingEnabled(true)` for hardware AEC so the persona's audio doesn't bleed back into the mic and self-interrupt VAD.
+`VoiceConversationContracts.swift` still defines the protocol-only boundary (`VoiceConversationProviding` + `VoiceConversationSession`) for future provider swaps. The active runtime is **OpenAI Realtime speech-to-speech** (`gpt-realtime-2`) implemented in `Shared/Voice/Providers/VoiceSessionManager.swift` — `URLSessionWebSocketTask` to `wss://api.openai.com/v1/realtime`, PCM16 @ 24 kHz both directions via `AVAudioEngine`, with `AVAudioInputNode.setVoiceProcessingEnabled(true)` for hardware AEC so the persona's audio doesn't bleed back into the mic and self-interrupt VAD. For local debugging only, inject `OPENAI_API_KEY` through the launch environment; never bundle provider API keys into Info.plist or xcconfig output.
 
-**OpenAI API source of truth: https://developers.openai.com/api/docs.** Always consult those docs (or query the `context7` MCP server with library ID `/websites/developers_openai_api`) before changing the Realtime event shapes, model strings, or audio config — the GA schema is meaningfully different from the older beta. The API key is read from `OPENAI_API_KEY` in `Secrets.local.xcconfig` and bundled at build time via the runtime Info.plist.
+**OpenAI API source of truth: https://developers.openai.com/api/docs.** Always consult those docs (or query the `context7` MCP server with library ID `/websites/developers_openai_api`) before changing the Realtime event shapes, model strings, or audio config — the GA schema is meaningfully different from the older beta.
 
 ### Configuration
 

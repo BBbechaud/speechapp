@@ -68,7 +68,7 @@ final class VoiceSessionManager: NSObject, ObservableObject {
         await teardown()
 
         guard let apiKey = Self.resolvedAPIKey() else {
-            print("VoiceSessionManager: missing OPENAI_API_KEY — paste it into Secrets.local.xcconfig and rebuild.")
+            print("VoiceSessionManager: missing OPENAI_API_KEY launch environment value.")
             return
         }
 
@@ -217,11 +217,7 @@ final class VoiceSessionManager: NSObject, ObservableObject {
                 if !Task.isCancelled {
                     print("VoiceSessionManager: receive error: \(error)")
                 }
-                await MainActor.run {
-                    self.isConnected = false
-                    self.isAISpeaking = false
-                    self.isUserSpeaking = false
-                }
+                await teardown(cancelReceiveTask: false, notifyServer: false)
                 return
             }
         }
@@ -493,11 +489,13 @@ final class VoiceSessionManager: NSObject, ObservableObject {
 
     // MARK: - Teardown
 
-    private func teardown() async {
-        receiveTask?.cancel()
+    private func teardown(cancelReceiveTask: Bool = true, notifyServer: Bool = true) async {
+        if cancelReceiveTask {
+            receiveTask?.cancel()
+        }
         receiveTask = nil
 
-        if isAISpeaking {
+        if notifyServer, isAISpeaking {
             await sendJSON(["type": "response.cancel"])
         }
 
@@ -518,13 +516,6 @@ final class VoiceSessionManager: NSObject, ObservableObject {
     // MARK: - Key resolution
 
     private static func resolvedAPIKey() -> String? {
-        if let plistValue = Bundle.main.object(forInfoDictionaryKey: "OPENAI_API_KEY") as? String {
-            let trimmed = plistValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty,
-               !(trimmed.hasPrefix("__") && trimmed.hasSuffix("__")) {
-                return trimmed
-            }
-        }
         if let env = ProcessInfo.processInfo.environment["OPENAI_API_KEY"] {
             let trimmed = env.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty,

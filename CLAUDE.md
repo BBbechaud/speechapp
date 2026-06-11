@@ -57,11 +57,11 @@ Key patterns:
 
 `VoiceConversationContracts.swift` still defines the protocol-only boundary (`VoiceConversationProviding` + `VoiceConversationSession`) for future provider swaps. The active runtime is **OpenAI Realtime speech-to-speech** (`gpt-realtime-2`) implemented in `Shared/Voice/Providers/VoiceSessionManager.swift` — `URLSessionWebSocketTask` to `wss://api.openai.com/v1/realtime`, PCM16 @ 24 kHz both directions via `AVAudioEngine`, with `AVAudioInputNode.setVoiceProcessingEnabled(true)` for hardware AEC so the persona's audio doesn't bleed back into the mic and self-interrupt VAD.
 
-**OpenAI API source of truth: https://developers.openai.com/api/docs.** Always consult those docs (or query the `context7` MCP server with library ID `/websites/developers_openai_api`) before changing the Realtime event shapes, model strings, or audio config — the GA schema is meaningfully different from the older beta. The API key is read from `OPENAI_API_KEY` in `Secrets.local.xcconfig` and bundled at build time via the runtime Info.plist.
+**OpenAI API source of truth: https://developers.openai.com/api/docs.** Always consult those docs (or query the `context7` MCP server with library ID `/websites/developers_openai_api`) before changing the Realtime event shapes, model strings, or audio config — the GA schema is meaningfully different from the older beta. Never put provider API keys in xcconfig files, Info.plist, or bundled resources. Local debugging may read `OPENAI_API_KEY` from the Xcode scheme launch environment only until a server-issued short-lived credential flow exists.
 
 ### Configuration
 
-App secrets are injected via xcconfig → `Info.plist` → `AppConfiguration.load(from: .main)` at startup. `AppConfiguration` validates that no placeholder `__VALUE__` strings remain. Adding a new config value requires: xcconfig entry → `Info.plist` key → property in `AppConfiguration` → `requiredString/requiredBool/requiredHTTPSURL` call in `load(from:)`.
+App product configuration is injected via xcconfig → `Info.plist` → `AppConfiguration.load(from: .main)` at startup. `AppConfiguration` validates that no placeholder `__VALUE__` strings remain. Adding a new non-secret config value requires: xcconfig entry → `Info.plist` key → property in `AppConfiguration` → `requiredString/requiredBool/requiredHTTPSURL` call in `load(from:)`.
 
 ## Conventions
 

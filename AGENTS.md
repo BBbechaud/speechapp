@@ -123,7 +123,9 @@ Before the first local build, add `SpeechPractice/Configuration/Secrets.local.xc
 
 Replace placeholder tokens such as `__SUPABASE_URL__` with real values before shipping; `AppConfiguration` rejects `__…__` style placeholders at runtime.
 
-Adding a new configuration value requires:
+Do not put provider API keys such as `OPENAI_API_KEY` in xcconfig files, Info.plist, or bundled resources. Client bundles are inspectable. Local debugging may use an Xcode scheme launch environment value until a server-issued short-lived credential flow exists.
+
+Adding a new non-secret configuration value requires:
 
 1. xcconfig entry.
 2. Info.plist key.

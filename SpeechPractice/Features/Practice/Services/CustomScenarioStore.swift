@@ -12,6 +12,10 @@ final class CustomScenarioStore {
 
     private(set) var scenarios: [CustomScenario] = []
 
+    private var unreadableBackupStorageKey: String {
+        "\(storageKey).unreadableBackup"
+    }
+
     init(
         userDefaults: UserDefaults = .standard,
         storageKey: String = "speechpractice.customScenarios.v1"
@@ -46,6 +50,19 @@ final class CustomScenarioStore {
         sortAndPersist()
     }
 
+    func clearStoredScenarios() {
+        scenarios = []
+        Self.clearStoredScenarios(userDefaults: userDefaults, storageKey: storageKey)
+    }
+
+    static func clearStoredScenarios(
+        userDefaults: UserDefaults = .standard,
+        storageKey: String = "speechpractice.customScenarios.v1"
+    ) {
+        userDefaults.removeObject(forKey: storageKey)
+        userDefaults.removeObject(forKey: "\(storageKey).unreadableBackup")
+    }
+
     private func sortAndPersist() {
         scenarios.sort(by: { $0.updatedAt > $1.updatedAt })
         persist()
@@ -61,9 +78,10 @@ final class CustomScenarioStore {
             let decoded = try JSONDecoder().decode([CustomScenario].self, from: data)
             scenarios = decoded.sorted(by: { $0.updatedAt > $1.updatedAt })
         } catch {
-            // Local cache is corrupt; reset to empty so the app stays usable.
+            // Keep the raw blob for a future migration instead of deleting user-authored scenarios.
             // We surface this loudly in debug to catch schema drift early.
             assertionFailure("Failed to decode CustomScenario cache: \(error)")
+            userDefaults.set(data, forKey: unreadableBackupStorageKey)
             scenarios = []
             userDefaults.removeObject(forKey: storageKey)
         }

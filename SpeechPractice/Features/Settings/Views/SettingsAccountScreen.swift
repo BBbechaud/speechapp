@@ -6,20 +6,12 @@ import SwiftUI
 struct SettingsAccountScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: SettingsViewModel
-    let onLocalAccountDataCleared: () -> Void
+    let onLocalAccountDataCleared: () -> Void = {}
 
     @State private var editingField: EditableField?
     @State private var editingText: String = ""
     @State private var placeholderAlert: PlaceholderAlert?
     @State private var deleteStage: DeleteStage = .idle
-
-    init(
-        viewModel: SettingsViewModel,
-        onLocalAccountDataCleared: @escaping () -> Void = {}
-    ) {
-        self.viewModel = viewModel
-        self.onLocalAccountDataCleared = onLocalAccountDataCleared
-    }
 
     var body: some View {
         VStack(spacing: 0) {

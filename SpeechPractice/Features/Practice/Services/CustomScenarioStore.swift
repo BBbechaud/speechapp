@@ -7,6 +7,9 @@ import Observation
 /// `updatedAt` descending so the most recently touched scenario appears first.
 @Observable
 final class CustomScenarioStore {
+    private static let defaultStorageKey: String = "speechpractice.customScenarios.v1"
+    private static let unreadableBackupSuffix: String = ".unreadableBackup"
+
     private let userDefaults: UserDefaults
     private let storageKey: String
 
@@ -14,7 +17,7 @@ final class CustomScenarioStore {
 
     init(
         userDefaults: UserDefaults = .standard,
-        storageKey: String = "speechpractice.customScenarios.v1"
+        storageKey: String = Self.defaultStorageKey
     ) {
         self.userDefaults = userDefaults
         self.storageKey = storageKey
@@ -46,6 +49,17 @@ final class CustomScenarioStore {
         sortAndPersist()
     }
 
+    func clearStoredScenarios() {
+        scenarios = []
+        userDefaults.removeObject(forKey: storageKey)
+        userDefaults.removeObject(forKey: storageKey + Self.unreadableBackupSuffix)
+    }
+
+    static func clearStoredScenarios(userDefaults: UserDefaults = .standard) {
+        userDefaults.removeObject(forKey: defaultStorageKey)
+        userDefaults.removeObject(forKey: defaultStorageKey + unreadableBackupSuffix)
+    }
+
     private func sortAndPersist() {
         scenarios.sort(by: { $0.updatedAt > $1.updatedAt })
         persist()
@@ -61,9 +75,10 @@ final class CustomScenarioStore {
             let decoded = try JSONDecoder().decode([CustomScenario].self, from: data)
             scenarios = decoded.sorted(by: { $0.updatedAt > $1.updatedAt })
         } catch {
-            // Local cache is corrupt; reset to empty so the app stays usable.
+            // Local cache is corrupt; keep the raw bytes for a future recovery path.
             // We surface this loudly in debug to catch schema drift early.
             assertionFailure("Failed to decode CustomScenario cache: \(error)")
+            userDefaults.set(data, forKey: storageKey + Self.unreadableBackupSuffix)
             scenarios = []
             userDefaults.removeObject(forKey: storageKey)
         }

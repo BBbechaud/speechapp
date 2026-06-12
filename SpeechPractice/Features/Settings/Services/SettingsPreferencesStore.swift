@@ -9,6 +9,8 @@ enum SettingsPreferencesStore {
     private static let profileKey: String = "settingsProfileSnapshot"
     private static let reviewRecordsKey: String = "reviewSessionRecords"
     private static let legacyReviewSummariesKey: String = "reviewSessionSummaries"
+    private static let latestPracticeReviewNotesKey: String = "latestPracticeReviewNotes"
+    private static let unreadableBackupSuffix: String = ".unreadableBackup"
 
     // MARK: - Preferences
 
@@ -20,7 +22,8 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsPreferences.self, from: data)
         } catch {
-            // Stored prefs are unreadable (schema drift) — wipe and fall back.
+            // Preserve unreadable prefs so a future migration can recover them.
+            UserDefaults.standard.set(data, forKey: preferencesKey + unreadableBackupSuffix)
             UserDefaults.standard.removeObject(forKey: preferencesKey)
             return .default
         }
@@ -43,6 +46,7 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsProfileSnapshot.self, from: data)
         } catch {
+            UserDefaults.standard.set(data, forKey: profileKey + unreadableBackupSuffix)
             UserDefaults.standard.removeObject(forKey: profileKey)
             return .placeholder
         }
@@ -57,13 +61,18 @@ enum SettingsPreferencesStore {
 
     // MARK: - Account deletion
 
-    /// Wipes everything that lives client-side today: settings prefs, profile,
-    /// and review session history. Real account deletion will replace this once
-    /// Supabase Auth is wired in.
+    /// Wipes everything user-authored that lives client-side today. Real account
+    /// deletion will replace this once Supabase Auth is wired in.
     static func clearLocalAccountData() {
         UserDefaults.standard.removeObject(forKey: preferencesKey)
+        UserDefaults.standard.removeObject(forKey: preferencesKey + unreadableBackupSuffix)
         UserDefaults.standard.removeObject(forKey: profileKey)
+        UserDefaults.standard.removeObject(forKey: profileKey + unreadableBackupSuffix)
         UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
+        UserDefaults.standard.removeObject(forKey: reviewRecordsKey + unreadableBackupSuffix)
         UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey + unreadableBackupSuffix)
+        UserDefaults.standard.removeObject(forKey: latestPracticeReviewNotesKey)
+        CustomScenarioStore.clearStoredScenarios()
     }
 }

@@ -5,11 +5,17 @@ import UIKit
 /// the focused detail screens (Account, Voice, Notifications, Help) plus
 /// inline actions (Share, Request a feature, legal, Log out).
 struct SettingsScreen: View {
+    let onLocalAccountDataCleared: () -> Void
+
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel = SettingsViewModel()
     @State private var safariURL: SafariURL?
     @State private var showingFeatureRequestFailure: Bool = false
     @State private var showingLogoutConfirmation: Bool = false
+
+    init(onLocalAccountDataCleared: @escaping () -> Void = {}) {
+        self.onLocalAccountDataCleared = onLocalAccountDataCleared
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -56,7 +62,10 @@ struct SettingsScreen: View {
     private var primarySection: some View {
         SettingsSection {
             SettingsNavigationRow(title: "Account") {
-                SettingsAccountScreen(viewModel: viewModel)
+                SettingsAccountScreen(
+                    viewModel: viewModel,
+                    onLocalAccountDataCleared: onLocalAccountDataCleared
+                )
             }
 
             SettingsNavigationRow(title: "Voice settings") {

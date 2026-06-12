@@ -6,6 +6,7 @@ import SwiftUI
 struct SettingsAccountScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: SettingsViewModel
+    let onLocalAccountDataCleared: () -> Void = {}
 
     @State private var editingField: EditableField?
     @State private var editingText: String = ""
@@ -60,7 +61,7 @@ struct SettingsAccountScreen: View {
                 deleteStage = .confirm
             }
         } message: {
-            Text("Account-based deletion arrives with sign-in. For now this clears your local profile, preferences, and practice history on this device only.")
+            Text("Account-based deletion arrives with sign-in. For now this clears your local profile, preferences, custom scenarios, practice history, and notes on this device only.")
         }
         .alert("Are you sure?", isPresented: deleteConfirmBinding) {
             Button("Cancel", role: .cancel) {
@@ -68,11 +69,12 @@ struct SettingsAccountScreen: View {
             }
             Button("Delete local data", role: .destructive) {
                 viewModel.clearLocalAccountData()
+                onLocalAccountDataCleared()
                 deleteStage = .idle
                 dismiss()
             }
         } message: {
-            Text("This removes your local profile, preferences, and saved practice sessions. You can't undo it.")
+            Text("This removes your local profile, preferences, custom scenarios, saved practice sessions, and notes. You can't undo it.")
         }
     }
 

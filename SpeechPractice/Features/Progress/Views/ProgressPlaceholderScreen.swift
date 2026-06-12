@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProgressScreen: View {
     let records: [ReviewSessionRecord]
+    let onLocalAccountDataCleared: () -> Void
     @Binding var innerTab: ProgressInnerTab
 
     @State private var appeared = false
@@ -10,6 +11,16 @@ struct ProgressScreen: View {
 
     private let skills: [ProfileSkill] = makeProfileSkills()
     private let recentHistoryDisplayLimit = 3
+
+    init(
+        records: [ReviewSessionRecord],
+        innerTab: Binding<ProgressInnerTab>,
+        onLocalAccountDataCleared: @escaping () -> Void = {}
+    ) {
+        self.records = records
+        self._innerTab = innerTab
+        self.onLocalAccountDataCleared = onLocalAccountDataCleared
+    }
 
     /// Sum of per-skill XP shown under Skills; used as account-wide total until a persistence layer exists.
     private var totalAccountXP: Int {
@@ -97,7 +108,7 @@ struct ProgressScreen: View {
 
     private var settingsButton: some View {
         NavigationLink {
-            SettingsScreen()
+            SettingsScreen(onLocalAccountDataCleared: handleLocalAccountDataCleared)
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 18, weight: .semibold))
@@ -106,6 +117,13 @@ struct ProgressScreen: View {
         }
         .buttonStyle(PressButtonStyle())
         .accessibilityLabel("Settings")
+    }
+
+    private func handleLocalAccountDataCleared() {
+        isShowingAllHistory = false
+        selectedHistoryRecord = nil
+        innerTab = .skills
+        onLocalAccountDataCleared()
     }
 
     private var statsAndLevelSection: some View {

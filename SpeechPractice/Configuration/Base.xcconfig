@@ -2,7 +2,4 @@ IPHONEOS_DEPLOYMENT_TARGET = 17.0
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 
-// Empty default so $(OPENAI_API_KEY) in build settings always expands (override in Secrets.local.xcconfig).
-OPENAI_API_KEY =
-
 #include? "Secrets.local.xcconfig"

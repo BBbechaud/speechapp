@@ -67,7 +67,15 @@ struct RootTabView: View {
                 .allowsHitTesting(selectedTab == .practice)
 
                 NavigationStack {
-                    ProgressScreen(records: reviewRecords, innerTab: $progressInnerTab)
+                    ProgressScreen(
+                        records: reviewRecords,
+                        innerTab: $progressInnerTab,
+                        onLocalAccountDataCleared: {
+                            reviewRecords = []
+                            progressInnerTab = .skills
+                            practiceFlowViewModel.clearLocalAccountData()
+                        }
+                    )
                 }
                 .appNavigationHost()
                 .zIndex(selectedTab == .progress ? 1 : 0)

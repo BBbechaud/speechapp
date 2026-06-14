@@ -14,6 +14,7 @@ final class VoiceSessionManager: NSObject, ObservableObject {
     @Published private(set) var isConnected = false
     @Published private(set) var isUserSpeaking = false
     @Published private(set) var isAISpeaking = false
+    @Published private(set) var connectionErrorMessage: String?
     @Published private(set) var transcript: [TranscriptMessage] = []
 
     // MARK: - Constants
@@ -58,6 +59,7 @@ final class VoiceSessionManager: NSObject, ObservableObject {
     // MARK: - Session state
 
     private var shouldTriggerInitialResponse = false
+    private var sessionConfigApplied = false
     private var pendingAssistantText: String = ""
     private var pendingUserTranscripts: [String: String] = [:]
 
@@ -66,30 +68,26 @@ final class VoiceSessionManager: NSObject, ObservableObject {
     /// Boots a new realtime session. Idempotent: if a session is already running it is torn down first.
     func startSession(systemPrompt: String, aiStartsConversation: Bool) async {
         await teardown()
+        connectionErrorMessage = nil
 
         guard let apiKey = Self.resolvedAPIKey() else {
-            print("VoiceSessionManager: missing OPENAI_API_KEY — paste it into Secrets.local.xcconfig and rebuild.")
+            print("VoiceSessionManager: missing OPENAI_API_KEY launch environment value.")
+            failConnection("Voice practice needs a secure realtime token before it can connect.")
             return
         }
 
         let granted = await ensureMicrophonePermission()
         guard granted else {
             print("VoiceSessionManager: microphone permission not granted.")
+            failConnection("Microphone access is required to start voice practice.")
             return
         }
 
         shouldTriggerInitialResponse = aiStartsConversation
+        sessionConfigApplied = false
         transcript = []
         pendingAssistantText = ""
         pendingUserTranscripts = [:]
-
-        do {
-            try configureAudioSession()
-            try startAudio()
-        } catch {
-            print("VoiceSessionManager: failed to start audio engine: \(error)")
-            return
-        }
 
         connectSocket(apiKey: apiKey, systemPrompt: systemPrompt)
     }
@@ -110,6 +108,7 @@ final class VoiceSessionManager: NSObject, ObservableObject {
 
         guard let url = components.url else {
             print("VoiceSessionManager: failed to build realtime URL.")
+            failConnection("Voice practice could not build a realtime connection.")
             return
         }
 
@@ -191,11 +190,6 @@ final class VoiceSessionManager: NSObject, ObservableObject {
             ]
         ]
         await sendJSON(sessionUpdate)
-
-        if shouldTriggerInitialResponse {
-            shouldTriggerInitialResponse = false
-            await sendJSON(["type": "response.create"])
-        }
     }
 
     private func receiveLoop() async {
@@ -214,14 +208,11 @@ final class VoiceSessionManager: NSObject, ObservableObject {
                     break
                 }
             } catch {
-                if !Task.isCancelled {
-                    print("VoiceSessionManager: receive error: \(error)")
-                }
-                await MainActor.run {
-                    self.isConnected = false
-                    self.isAISpeaking = false
-                    self.isUserSpeaking = false
-                }
+                if Task.isCancelled { return }
+                print("VoiceSessionManager: receive error: \(error)")
+                guard self.socket === socket else { return }
+                await teardown(notifyRemote: false)
+                failConnection("Voice connection dropped. Please end practice and try again.")
                 return
             }
         }
@@ -239,8 +230,11 @@ final class VoiceSessionManager: NSObject, ObservableObject {
 
     private func handleEvent(type: String, payload: [String: Any]) {
         switch type {
-        case "session.created", "session.updated":
-            isConnected = true
+        case "session.created":
+            break
+
+        case "session.updated":
+            Task { await activateConfiguredSession() }
 
         case "input_audio_buffer.speech_started":
             isUserSpeaking = true
@@ -296,14 +290,18 @@ final class VoiceSessionManager: NSObject, ObservableObject {
             isAISpeaking = false
 
         case "error":
+            let fallbackMessage = "Voice connection failed. Please end practice and try again."
             if
                 let errorPayload = payload["error"] as? [String: Any],
                 let message = errorPayload["message"] as? String
             {
                 print("VoiceSessionManager: realtime error: \(message)")
+                failConnection(fallbackMessage)
             } else {
                 print("VoiceSessionManager: realtime error: \(payload)")
+                failConnection(fallbackMessage)
             }
+            Task { await teardown(notifyRemote: false) }
 
         default:
             break
@@ -311,13 +309,39 @@ final class VoiceSessionManager: NSObject, ObservableObject {
     }
 
     private func sendJSON(_ payload: [String: Any]) async {
-        guard let socket else { return }
+        await sendJSON(payload, using: socket)
+    }
+
+    private func sendJSON(_ payload: [String: Any], using targetSocket: URLSessionWebSocketTask?) async {
+        guard let targetSocket else { return }
         do {
             let data = try JSONSerialization.data(withJSONObject: payload, options: [])
             guard let text = String(data: data, encoding: .utf8) else { return }
-            try await socket.send(.string(text))
+            try await targetSocket.send(.string(text))
         } catch {
             print("VoiceSessionManager: send error: \(error)")
+        }
+    }
+
+    private func activateConfiguredSession() async {
+        guard !sessionConfigApplied else { return }
+
+        do {
+            try configureAudioSession()
+            try startAudio()
+        } catch {
+            print("VoiceSessionManager: failed to start audio engine: \(error)")
+            await teardown(notifyRemote: false)
+            failConnection("Voice practice could not start the microphone.")
+            return
+        }
+
+        sessionConfigApplied = true
+        isConnected = true
+
+        if shouldTriggerInitialResponse {
+            shouldTriggerInitialResponse = false
+            await sendJSON(["type": "response.create"])
         }
     }
 
@@ -416,6 +440,13 @@ final class VoiceSessionManager: NSObject, ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
+    private func failConnection(_ message: String) {
+        connectionErrorMessage = message
+        isConnected = false
+        isAISpeaking = false
+        isUserSpeaking = false
+    }
+
     /// Runs on the audio I/O thread. Converts the captured buffer to PCM16 @ 24 kHz mono
     /// and hops back to the main actor to forward the bytes over the WebSocket.
     private nonisolated static func processCapturedBuffer(
@@ -493,17 +524,14 @@ final class VoiceSessionManager: NSObject, ObservableObject {
 
     // MARK: - Teardown
 
-    private func teardown() async {
+    private func teardown(notifyRemote: Bool = true) async {
+        let socketToClose = socket
+        let urlSessionToClose = urlSession
+        let shouldCancelResponse = notifyRemote && isAISpeaking
+
         receiveTask?.cancel()
         receiveTask = nil
-
-        if isAISpeaking {
-            await sendJSON(["type": "response.cancel"])
-        }
-
-        socket?.cancel(with: .goingAway, reason: nil)
         socket = nil
-        urlSession?.invalidateAndCancel()
         urlSession = nil
 
         stopAudio()
@@ -511,20 +539,22 @@ final class VoiceSessionManager: NSObject, ObservableObject {
         isConnected = false
         isAISpeaking = false
         isUserSpeaking = false
+        shouldTriggerInitialResponse = false
+        sessionConfigApplied = false
         pendingAssistantText = ""
         pendingUserTranscripts = [:]
+
+        if shouldCancelResponse {
+            await sendJSON(["type": "response.cancel"], using: socketToClose)
+        }
+
+        socketToClose?.cancel(with: .goingAway, reason: nil)
+        urlSessionToClose?.invalidateAndCancel()
     }
 
     // MARK: - Key resolution
 
     private static func resolvedAPIKey() -> String? {
-        if let plistValue = Bundle.main.object(forInfoDictionaryKey: "OPENAI_API_KEY") as? String {
-            let trimmed = plistValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty,
-               !(trimmed.hasPrefix("__") && trimmed.hasSuffix("__")) {
-                return trimmed
-            }
-        }
         if let env = ProcessInfo.processInfo.environment["OPENAI_API_KEY"] {
             let trimmed = env.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty,
@@ -544,9 +574,7 @@ extension VoiceSessionManager: URLSessionWebSocketDelegate {
         webSocketTask: URLSessionWebSocketTask,
         didOpenWithProtocol protocol: String?
     ) {
-        Task { @MainActor in
-            self.isConnected = true
-        }
+        // The socket is not usable for practice until OpenAI confirms session.update.
     }
 
     nonisolated func urlSession(
@@ -556,9 +584,14 @@ extension VoiceSessionManager: URLSessionWebSocketDelegate {
         reason: Data?
     ) {
         Task { @MainActor in
-            self.isConnected = false
-            self.isAISpeaking = false
-            self.isUserSpeaking = false
+            guard self.socket === webSocketTask else { return }
+            let wasConfigured = self.sessionConfigApplied
+            await self.teardown(notifyRemote: false)
+            self.failConnection(
+                wasConfigured
+                    ? "Voice connection closed. Please end practice and try again."
+                    : "Voice connection could not be established. Please end practice and try again."
+            )
         }
     }
 }

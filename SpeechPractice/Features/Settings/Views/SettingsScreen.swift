@@ -6,6 +6,8 @@ import UIKit
 /// inline actions (Share, Request a feature, legal, Log out).
 struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
+    let onLocalAccountDataCleared: () -> Void = {}
+
     @State private var viewModel = SettingsViewModel()
     @State private var safariURL: SafariURL?
     @State private var showingFeatureRequestFailure: Bool = false
@@ -56,7 +58,10 @@ struct SettingsScreen: View {
     private var primarySection: some View {
         SettingsSection {
             SettingsNavigationRow(title: "Account") {
-                SettingsAccountScreen(viewModel: viewModel)
+                SettingsAccountScreen(
+                    viewModel: viewModel,
+                    onLocalAccountDataCleared: onLocalAccountDataCleared
+                )
             }
 
             SettingsNavigationRow(title: "Voice settings") {

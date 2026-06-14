@@ -1,5 +1,5 @@
 import Foundation
 
-/// Placeholder for non-secret, developer-only flags. Do not store API keys here — use `Secrets.local.xcconfig`
-/// and gitignored local overrides instead.
+/// Placeholder for non-secret, developer-only flags. Do not store provider API keys
+/// here, in xcconfig files, or in generated Info.plist values.
 enum DevConfig {}

@@ -61,6 +61,8 @@ struct PracticeSessionScreen: View {
         let waveformSpeaking: Bool =
             if voiceSession.isConnected {
                 voiceSession.isAISpeaking || voiceSession.isUserSpeaking
+            } else if voiceSession.connectionErrorMessage != nil {
+                false
             } else {
                 viewModel.personaSessionPhase == .speaking
             }
@@ -72,6 +74,8 @@ struct PracticeSessionScreen: View {
                 } else {
                     "\(persona.name) is listening..."
                 }
+            } else if let errorMessage = voiceSession.connectionErrorMessage {
+                errorMessage
             } else {
                 "\(persona.name) is ready when you are."
             }
@@ -121,6 +125,19 @@ struct PracticeSessionScreen: View {
             }
             .buttonStyle(PressButtonStyle())
             .accessibilityLabel("End voice session")
+        } else if voiceSession.connectionErrorMessage != nil {
+            HStack(spacing: AppSpacing.sm) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppColors.primary)
+                    .accessibilityHidden(true)
+                Text("Voice unavailable")
+                    .font(AppFonts.label(16, weight: .medium))
+                    .foregroundStyle(AppColors.textSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .accessibilityElement(children: .combine)
         } else {
             HStack(spacing: AppSpacing.sm) {
                 ProgressView()

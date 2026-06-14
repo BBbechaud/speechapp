@@ -114,6 +114,8 @@ Prioritize the next phases in this order unless the user redirects:
 
 `Base.xcconfig` holds shared, non-secret build settings and `#include?`s `Secrets.local.xcconfig`. That local file is gitignored and must not be committed.
 
+Provider API keys (for example OpenAI) must not be injected into `Info.plist`, xcconfig build settings, or any bundled resource. Local debugging may use launch environment values; production should use a server-issued short-lived credential flow.
+
 Before the first local build, add `SpeechPractice/Configuration/Secrets.local.xcconfig` with at least:
 
 - `PRODUCT_BUNDLE_IDENTIFIER`, `DEVELOPMENT_TEAM`

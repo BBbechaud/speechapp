@@ -9,6 +9,10 @@ enum SettingsPreferencesStore {
     private static let profileKey: String = "settingsProfileSnapshot"
     private static let reviewRecordsKey: String = "reviewSessionRecords"
     private static let legacyReviewSummariesKey: String = "reviewSessionSummaries"
+    private static let preferencesUnreadableBackupKey: String = "settingsPreferences.unreadableBackup"
+    private static let profileUnreadableBackupKey: String = "settingsProfileSnapshot.unreadableBackup"
+    private static let reviewRecordsUnreadableBackupKey: String = "reviewSessionRecords.unreadableBackup"
+    private static let legacyReviewSummariesUnreadableBackupKey: String = "reviewSessionSummaries.unreadableBackup"
 
     // MARK: - Preferences
 
@@ -20,7 +24,8 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsPreferences.self, from: data)
         } catch {
-            // Stored prefs are unreadable (schema drift) — wipe and fall back.
+            // Preserve the raw blob for a future migration before falling back.
+            UserDefaults.standard.set(data, forKey: preferencesUnreadableBackupKey)
             UserDefaults.standard.removeObject(forKey: preferencesKey)
             return .default
         }
@@ -43,6 +48,7 @@ enum SettingsPreferencesStore {
         do {
             return try JSONDecoder().decode(SettingsProfileSnapshot.self, from: data)
         } catch {
+            UserDefaults.standard.set(data, forKey: profileUnreadableBackupKey)
             UserDefaults.standard.removeObject(forKey: profileKey)
             return .placeholder
         }
@@ -65,5 +71,10 @@ enum SettingsPreferencesStore {
         UserDefaults.standard.removeObject(forKey: profileKey)
         UserDefaults.standard.removeObject(forKey: reviewRecordsKey)
         UserDefaults.standard.removeObject(forKey: legacyReviewSummariesKey)
+        UserDefaults.standard.removeObject(forKey: preferencesUnreadableBackupKey)
+        UserDefaults.standard.removeObject(forKey: profileUnreadableBackupKey)
+        UserDefaults.standard.removeObject(forKey: reviewRecordsUnreadableBackupKey)
+        UserDefaults.standard.removeObject(forKey: legacyReviewSummariesUnreadableBackupKey)
+        CustomScenarioStore.clearStoredScenarios()
     }
 }

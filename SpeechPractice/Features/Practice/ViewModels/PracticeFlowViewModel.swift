@@ -41,6 +41,18 @@ final class PracticeFlowViewModel {
         self.customScenarioStore = customScenarioStore
     }
 
+    func clearLocalAccountData() {
+        selectedScenario = nil
+        selectedPersona = nil
+        initiator = .user
+        activeReviewFeedback = nil
+        personaSessionPhase = .listening
+        navigationPath = []
+        editingCustomScenarioID = nil
+        activeCustomScenarioID = nil
+        customScenarioStore.clear()
+    }
+
     func showDailyChallenges() {
         navigationPath.append(.dailyChallenges)
     }

@@ -10,6 +10,11 @@ struct SettingsScreen: View {
     @State private var safariURL: SafariURL?
     @State private var showingFeatureRequestFailure: Bool = false
     @State private var showingLogoutConfirmation: Bool = false
+    private let onLocalAccountDataCleared: () -> Void
+
+    init(onLocalAccountDataCleared: @escaping () -> Void = {}) {
+        self.onLocalAccountDataCleared = onLocalAccountDataCleared
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -56,7 +61,10 @@ struct SettingsScreen: View {
     private var primarySection: some View {
         SettingsSection {
             SettingsNavigationRow(title: "Account") {
-                SettingsAccountScreen(viewModel: viewModel)
+                SettingsAccountScreen(
+                    viewModel: viewModel,
+                    onLocalAccountDataCleared: onLocalAccountDataCleared
+                )
             }
 
             SettingsNavigationRow(title: "Voice settings") {
